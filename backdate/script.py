@@ -1,10 +1,13 @@
 """Step 2. Facts to a script that fails the way the reporter said, proven in a sandbox."""
 import json
+import logging
 import os
 import re
 
 from . import judge, llm, runner
 from .read import BODY_CHARS
+
+log = logging.getLogger("backdate")
 
 ROUNDS = 3
 LOOKING = "Looking inside the package"
@@ -12,7 +15,9 @@ LOOKING = "Looking inside the package"
 # Runs in the sandbox before the first try, so the model does not have to guess names inside the package.
 # It also tries the simplest scripts there are: import the package, import the module from the report, show the command's help.
 LOOK = """import importlib.metadata as m, json, re, subprocess, sys
-d = m.distribution({package!r})
+# Python 3.8 does not treat pdfminer.six and pdfminer-six as the same name, so compare them here.
+plain = lambda n: re.sub("[-_.]+", "-", n or "").lower()
+d = next(x for x in m.distributions() if plain(x.metadata["Name"]) == plain({package!r}))
 commands = [e for e in d.entry_points if e.group == "console_scripts"]
 for e in commands:
     print("command:", e.name, "=", e.value)
@@ -35,8 +40,9 @@ for path in {paths!r}:
         simple.append("import " + re.sub("/__init__$", "", name(path)).replace("/", "."))
 simple += ["import " + x for x in modules if x.isidentifier() and x not in ("tests", "test", "docs", "examples", "setup")][:3]
 for e in commands[:2]:
-    top = e.attr.split(".")[0]
-    simple.append(f"import sys\\nfrom {{e.module}} import {{top}}\\n\\nsys.argv = [{{e.name!r}}, '--help']\\n{{e.attr}}()")
+    module, call = e.value.split("[")[0].replace(" ", "").split(":")
+    top = call.split(".")[0]
+    simple.append(f"import sys\\nfrom {{module}} import {{top}}\\n\\nsys.argv = [{{e.name!r}}, '--help']\\n{{call}}()")
 tried = []
 for code in dict.fromkeys(simple):
     try:
@@ -124,6 +130,8 @@ def write(state, usage, model=None, run=runner.run):
         return {"reproduced": False, "script": None, "attempts": [
             {"script": "", "run": seen, "why": "the environment could not be installed"}]}
     state["requirements"] = seen["requirements"]
+    if seen["exit_code"]:
+        log.error("looking inside %s failed: %s", state["package"], seen["log"][-500:])
     inside, _, tried = seen["log"].partition(MARK)
     listed = re.search(r"^modules: (.+)$", inside, re.M)
     state["modules"] = modules = listed[1].split() if listed else [state["package"].replace("-", "_")]

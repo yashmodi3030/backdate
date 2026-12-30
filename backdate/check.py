@@ -92,15 +92,23 @@ def cross_check(state, suspect, exact, run, rollback):
             break
 
 
+def own_fault(run, outcome):
+    """The log if the script failed on this install for a reason of its own, or never finished. Otherwise None."""
+    if run["status"] == "timeout":
+        return run["log"] + "\nThe script never finished and was stopped. It must end by itself."
+    return run["log"] if outcome == "other_error" else None
+
+
 def broken_script_logs(suspects, rollback=None, reported_log=""):
     """(log with the reported error, log of a healthy install where the script failed for a reason of its own), or None."""
     if any(judge.pair(s) == "cause" for s in suspects):
         return None
-    found = next(((s["runs"]["A"]["log"], s["runs"]["B"]["log"]) for s in suspects
-                  if s["outcomes"]["A"] == "matches" and s["outcomes"]["B"] == "other_error"), None)
-    if not found and (rollback or {}).get("outcome") == "other_error":
-        return reported_log, rollback["run"]["log"]
-    return found
+    for s in suspects:
+        healthy = s["outcomes"]["A"] == "matches" and own_fault(s["runs"]["B"], s["outcomes"]["B"])
+        if healthy:
+            return s["runs"]["A"]["log"], healthy
+    healthy = (rollback or {}).get("run") and own_fault(rollback["run"], rollback["outcome"])
+    return (reported_log, healthy) if healthy else None
 
 
 def still_fails(state, exact, run):

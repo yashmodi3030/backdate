@@ -2,7 +2,7 @@
  "summary": {
   "set": "dev",
   "variant": "full",
-  "date": "2026-12-31 03:18 IST",
+  "date": "2026-12-31 03:21 IST",
   "provider": "OpenRouter",
   "models": [
    "thinkingmachines/inkling-2-small",
@@ -10,17 +10,20 @@
   ],
   "issues": 13,
   "upstream_issues": 7,
-  "named_right_package": 5,
-  "named_right_release": 5,
-  "blamed_a_release": 5,
+  "named_right_package": 4,
+  "named_right_release": 4,
+  "blamed_a_release": 4,
   "false_blame": 0,
   "other_issues": 6,
   "own_bugs": 4,
   "own_bugs_cleared": 1,
+  "right": 7,
+  "no_answer": 6,
+  "wrong": 0,
   "errors": 0,
-  "middle_seconds": 56,
+  "middle_seconds": 51,
   "middle_sandboxes": 8,
-  "cost_per_issue": 0.00428
+  "cost_per_issue": 0.00311
  },
  "rows": [
   {
@@ -37,15 +40,15 @@
    "error": null,
    "why": "At least one check could not be completed cleanly, so we do not name a cause.",
    "by_date": false,
-   "today": "other_error",
+   "today": "run_failed",
    "quote": false,
-   "seconds": 146,
-   "sandboxes": 19,
-   "cost": 0.01127,
+   "seconds": 137,
+   "sandboxes": 11,
+   "cost": 0.00611,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "right": false
+   "grade": "no answer"
   },
   {
    "case": "X17",
@@ -66,13 +69,13 @@
    "by_date": false,
    "today": "passes",
    "quote": true,
-   "seconds": 97,
+   "seconds": 103,
    "sandboxes": 8,
-   "cost": 0.00531,
+   "cost": 0.00236,
    "false_blame": false,
    "right_package": true,
    "right_release": true,
-   "right": true
+   "grade": "right"
   },
   {
    "case": "X09",
@@ -93,13 +96,13 @@
    "by_date": false,
    "today": "passes",
    "quote": true,
-   "seconds": 56,
+   "seconds": 47,
    "sandboxes": 8,
-   "cost": 0.00273,
+   "cost": 0.00169,
    "false_blame": false,
    "right_package": true,
    "right_release": true,
-   "right": true
+   "grade": "right"
   },
   {
    "case": "X15",
@@ -120,13 +123,13 @@
    "by_date": false,
    "today": "passes",
    "quote": true,
-   "seconds": 66,
+   "seconds": 63,
    "sandboxes": 8,
-   "cost": 0.00376,
+   "cost": 0.00364,
    "false_blame": false,
    "right_package": true,
    "right_release": true,
-   "right": true
+   "grade": "right"
   },
   {
    "case": "X18",
@@ -144,13 +147,13 @@
    "by_date": false,
    "today": null,
    "quote": false,
-   "seconds": 189,
-   "sandboxes": 4,
-   "cost": 0.01545,
+   "seconds": 39,
+   "sandboxes": 7,
+   "cost": 0.00237,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "right": false
+   "grade": "no answer"
   },
   {
    "case": "X03",
@@ -171,13 +174,13 @@
    "by_date": false,
    "today": "passes",
    "quote": true,
-   "seconds": 44,
+   "seconds": 57,
    "sandboxes": 8,
-   "cost": 0.00182,
+   "cost": 0.00152,
    "false_blame": false,
    "right_package": true,
    "right_release": true,
-   "right": true
+   "grade": "right"
   },
   {
    "case": "X19",
@@ -188,23 +191,20 @@
     "7.4.4",
     "8.0.0"
    ],
-   "said": "upstream",
-   "cause": [
-    "pytest",
-    "8.0.0"
-   ],
+   "said": "not_reproduced",
+   "cause": null,
    "error": null,
-   "why": "The same script fails with pytest 8.0.0 and passes with pytest 7.4.4. The same happened a second time, among older packages.",
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
    "by_date": false,
-   "today": "other_error",
-   "quote": true,
-   "seconds": 104,
-   "sandboxes": 13,
-   "cost": 0.00541,
+   "today": null,
+   "quote": false,
+   "seconds": 51,
+   "sandboxes": 6,
+   "cost": 0.00441,
    "false_blame": false,
-   "right_package": true,
-   "right_release": true,
-   "right": true
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
   },
   {
    "case": "X30",
@@ -218,13 +218,13 @@
    "by_date": false,
    "today": null,
    "quote": false,
-   "seconds": 39,
+   "seconds": 51,
    "sandboxes": 7,
-   "cost": 0.00612,
+   "cost": 0.00614,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "right": false
+   "grade": "no answer"
   },
   {
    "case": "X24",
@@ -238,13 +238,13 @@
    "by_date": false,
    "today": null,
    "quote": false,
-   "seconds": 71,
+   "seconds": 36,
    "sandboxes": 6,
-   "cost": 0.00238,
+   "cost": 0.00439,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "right": false
+   "grade": "no answer"
   },
   {
    "case": "X21",
@@ -258,13 +258,13 @@
    "by_date": false,
    "today": null,
    "quote": false,
-   "seconds": 3,
+   "seconds": 1,
    "sandboxes": 0,
-   "cost": 9e-05,
+   "cost": 5e-05,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "right": false
+   "grade": "no answer"
   },
   {
    "case": "X29",
@@ -278,13 +278,13 @@
    "by_date": true,
    "today": "passes",
    "quote": false,
-   "seconds": 40,
+   "seconds": 37,
    "sandboxes": 9,
-   "cost": 0.00079,
+   "cost": 0.00083,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "right": true
+   "grade": "right"
   },
   {
    "case": "X34",
@@ -298,33 +298,33 @@
    "by_date": false,
    "today": null,
    "quote": false,
-   "seconds": 7,
-   "sandboxes": 1,
-   "cost": 0.00013,
+   "seconds": 59,
+   "sandboxes": 7,
+   "cost": 0.00496,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "right": true
+   "grade": "right"
   },
   {
    "case": "X38",
    "issue": "py-pdf/pypdf#1565",
    "label": "unclear",
    "truth": null,
-   "said": "not_reproduced",
+   "said": "not_upstream",
    "cause": null,
    "error": null,
-   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
-   "by_date": false,
-   "today": null,
+   "why": "The error also appears with every dependency as it was on 2018-01-05. Anything released before that date is not ruled out.",
+   "by_date": true,
+   "today": "other_error",
    "quote": false,
-   "seconds": 10,
-   "sandboxes": 1,
-   "cost": 0.0004,
+   "seconds": 40,
+   "sandboxes": 9,
+   "cost": 0.00195,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "right": true
+   "grade": "right"
   }
  ]
 }

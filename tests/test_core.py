@@ -447,3 +447,33 @@ def test_a_renamed_package_and_an_old_python(monkeypatch):
     version = "9.9"
     got = read.read(issue, [])
     assert got["package"] == "pypdf" and got["requirements"] == ["pypdf"]
+
+
+def test_errors_printed_by_pytest():
+    log = """=== ERRORS ===
+env/lib/python3.11/site-packages/pytest_lazyfixture.py:105: in normalize_call
+    valtype_keys = set(getattr(callspec, valtype).keys()) - used_keys
+E   AttributeError: 'CallSpec2' object has no attribute 'funcargs'
+=== short test summary info ===
+ERROR test_repro.py - AttributeError: 'CallSpec2' object has no attribute 'funcargs'
+"""
+    assert judge.last_error(log) == ("AttributeError", "'CallSpec2' object has no attribute 'funcargs'")
+    facts = {"error_type": {"value": "AttributeError"}, "error_message": {"value": "'CallSpec2' object has no attribute 'funcargs'"}}
+    assert judge.outcome(ran(log, 2), facts, ["pytest_lazyfixture"]) == "matches"
+    assert judge.outcome(ran(log, 2), facts, ["other"]) == "other_error"
+    assert judge.last_error("E   assert 1 == 2\n") is None
+
+
+def test_a_script_cannot_hide_a_raise_in_a_file_it_writes():
+    assert "raises" in judge.script_problem("open('t.py','w').write('''def test():\n    raise TypeError(1)\n''')", FACTS)
+
+
+def test_a_script_that_never_ends_is_corrected():
+    from backdate.check import broken_script_logs
+    suspect = {"outcomes": {"A": "matches", "B": "run_failed"}, "runs": {"A": ran(SAME, 1), "B": ran("Serving", 137, status="timeout")}}
+    reported, healthy = broken_script_logs([suspect])
+    assert reported == SAME and "never finished" in healthy
+    suspect["runs"]["B"] = ran("no such version", None, status="install_failed")
+    assert broken_script_logs([suspect]) is None  # nothing wrong with the script here
+    assert broken_script_logs([], {"outcome": "run_failed", "run": ran("", 137, status="timeout")}, SAME)[0] == SAME
+    assert broken_script_logs([], {"outcome": "no_dependencies"}) is None

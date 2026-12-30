@@ -14,6 +14,12 @@ ERROR_LINE = re.compile(r"^([A-Za-z_][\w.]*)(?:: ?(.*))?$")
 
 def last_error(log):
     """(type, message) of the exception that ended the script, or None."""
+    log = re.sub(r"^INTERNALERROR> ?", "", log, flags=re.M)
+    in_pytest = re.findall(r"(?:^E   .*\n?)+", log, re.M)  # pytest prints errors its own way
+    if in_pytest:
+        lines = [line[4:] for line in in_pytest[-1].splitlines()]
+        match = ERROR_LINE.match(lines[0])
+        return (match[1].rsplit(".", 1)[-1], "\n".join([match[2] or "", *lines[1:]]).strip()) if match else None
     if "Traceback (most recent call last)" not in log:
         return None
     lines = log[log.rindex("Traceback (most recent call last)"):].splitlines()[1:]
@@ -83,7 +89,8 @@ def script_problem(script, facts):
     if not tree.body:
         return "it is empty"
     for node in ast.walk(tree):
-        if isinstance(node, ast.Raise):
+        text = node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else ""
+        if isinstance(node, ast.Raise) or re.search(r"^\s*raise\b", text, re.M):  # also inside a file the script writes
             return "it raises an error itself"
         if isinstance(node, ast.ExceptHandler):
             names = {n.id for n in ast.walk(node.type) if isinstance(n, ast.Name)} if node.type else {"Exception"}

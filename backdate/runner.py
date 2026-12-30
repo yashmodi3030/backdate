@@ -50,8 +50,10 @@ def install_args(requirements, cutoff, package_cutoffs=None):
 
 
 def text(result):
+    """What the script printed, without colours, screens full of blank lines and rulers as wide as the terminal."""
     out = ((result.stdout or b"") + (result.stderr or b"")).decode("utf-8", "replace")
-    return re.sub(r"\n[\s\n]*\n\n", "\n\n", re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", out))
+    out = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", out)
+    return re.sub(r"([=!_\-\u2500])\1{80,}", lambda m: m[1] * 10, re.sub(r"\n[\s\n]*\n\n", "\n\n", out))
 
 
 def run(python, requirements, cutoff, script=None, package_cutoffs=None, optional=(), label="", log_chars=LOG_CHARS):
