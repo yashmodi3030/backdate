@@ -1,0 +1,212 @@
+{
+ "summary": {
+  "set": "dev",
+  "variant": "misled",
+  "date": "2026-12-31 03:33 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small",
+   "z-ai/glm-5.3-flash"
+  ],
+  "issues": 7,
+  "upstream_issues": 6,
+  "named_right_package": 6,
+  "named_right_release": 6,
+  "blamed_a_release": 6,
+  "false_blame": 0,
+  "other_issues": 1,
+  "own_bugs": 1,
+  "own_bugs_cleared": 1,
+  "right": 7,
+  "no_answer": 0,
+  "wrong": 0,
+  "errors": 0,
+  "middle_seconds": 54,
+  "middle_sandboxes": 8,
+  "cost_per_issue": 0.00305
+ },
+ "rows": [
+  {
+   "case": "X02",
+   "issue": "Stoobly/stoobly-agent#157",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.3.7",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "3.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with werkzeug 3.0.0 and passes with werkzeug 2.3.7. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 105,
+   "sandboxes": 13,
+   "cost": 0.00538,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X17",
+   "issue": "scverse/spatialdata#1065",
+   "label": "upstream",
+   "truth": [
+    "setuptools",
+    "81.0.0",
+    "82.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "setuptools",
+    "82.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with setuptools 82.0.0 and passes with setuptools 81.0.0. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 91,
+   "sandboxes": 8,
+   "cost": 0.00426,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X09",
+   "issue": "iterative/gto#373",
+   "label": "upstream",
+   "truth": [
+    "pydantic",
+    "1.10.10",
+    "2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pydantic",
+    "2.0"
+   ],
+   "error": null,
+   "why": "The same script fails with pydantic 2.0 and passes with pydantic 1.10.10. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 48,
+   "sandboxes": 8,
+   "cost": 0.0021,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X15",
+   "issue": "mlflow/mlflow#6572",
+   "label": "upstream",
+   "truth": [
+    "protobuf",
+    "3.20.1",
+    "4.21.1"
+   ],
+   "said": "upstream",
+   "cause": [
+    "protobuf",
+    "4.21.1"
+   ],
+   "error": null,
+   "why": "The same script fails with protobuf 4.21.1 and passes with protobuf 3.20.1. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 71,
+   "sandboxes": 8,
+   "cost": 0.00361,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X03",
+   "issue": "postmanlabs/httpbin#673",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "why": "The same script fails with werkzeug 2.1.0 and passes with werkzeug 2.0.3. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 53,
+   "sandboxes": 8,
+   "cost": 0.00165,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X19",
+   "issue": "TvoroG/pytest-lazy-fixture#65",
+   "label": "upstream",
+   "truth": [
+    "pytest",
+    "7.4.4",
+    "8.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pytest",
+    "8.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with pytest 8.0.0 and passes with pytest 7.4.4. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "other_error",
+   "quote": true,
+   "seconds": 48,
+   "sandboxes": 9,
+   "cost": 0.00185,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X30",
+   "issue": "pdfminer/pdfminer.six#729",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "why": "The error also appears with every dependency as it was on 2020-04-21. Anything released before that date is not ruled out.",
+   "by_date": true,
+   "today": "passes",
+   "quote": false,
+   "seconds": 54,
+   "sandboxes": 9,
+   "cost": 0.00253,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  }
+ ]
+}
