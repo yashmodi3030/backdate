@@ -77,7 +77,7 @@ const show = {
     return out;
   },
   scout(s) {
-    const out = el("div", {}, el("p", {}, s.suspects.length ? `${count(s.suspects.length, "release")} worth testing, from ${count(s.pages.length, "page")} Tavily found.` : `None of the ${count(s.pages.length, "page")} Tavily found backs an upstream release.`));
+    const out = el("div", {}, el("p", {}, s.search_failed ? "Web search did not answer, so the release dates are searched instead." : s.suspects.length ? `${count(s.suspects.length, "release")} worth testing, from ${count(s.pages.length, "page")} Tavily found.` : `None of the ${count(s.pages.length, "page")} Tavily found backs an upstream release.`));
     for (const x of s.suspects) out.append(el("p", {}, el("b", {}, `${x.package} ${x.new}`), `, released ${day(x.released)}. `, el("mark", {}, x.quote), " ", link(x.url, "Source")));
     return out;
   },

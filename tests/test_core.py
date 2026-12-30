@@ -477,3 +477,83 @@ def test_a_script_that_never_ends_is_corrected():
     assert broken_script_logs([suspect]) is None  # nothing wrong with the script here
     assert broken_script_logs([], {"outcome": "run_failed", "run": ran("", 137, status="timeout")}, SAME)[0] == SAME
     assert broken_script_logs([], {"outcome": "no_dependencies"}) is None
+
+
+@pytest.mark.parametrize("breaks_at, expect", [("2022-03-28", "a 2"), (None, None)])
+def test_date_search_when_the_oldest_set_cannot_be_installed(monkeypatch, breaks_at, expect):
+    from backdate import check, hunt
+    dates = {"1": "2020-01-01T00:00:00Z", "2": "2022-03-28T00:00:00Z"}
+    monkeypatch.setattr("backdate.pypi.releases", lambda n: dates if n == "a" else {"5": "2016-01-01T00:00:00Z"})
+    monkeypatch.setattr("backdate.scout.explain", lambda *a: {})
+    asked = []
+
+    def run(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
+        asked.append(cutoff)
+        fixed = next((r.split("==")[1] for r in requirements if r.startswith("a==")), None)
+        version = fixed or ("2" if cutoff > dates["2"] else "1")
+        bad = breaks_at is None or version == "2"
+        return ran(SAME if bad else "", 1 if bad else 0, {"p": "5", "a": version})
+
+    failed = {"outcome": "run_failed", "date": "2016-01-02", "cutoff": "2016-01-02T00:00:00Z", "run": ran("no old set", None, status="install_failed")}
+    state = {"package": "p", "requirements": ["p"], "python": "3.9", "modules": ["openai"], "facts": FACTS, "script": "import openai", "missing": [],
+             "reproduced": True, "issue": {"created_at": "2022-03-29T00:00:00Z"}, "suspects": [], "rollback": failed, "today": {"outcome": "passes"},
+             "attempts": [{"run": ran(SAME, 1, {"p": "5", "a": "2"})}]}
+    assert check.worth_hunting(state)
+    got = hunt.hunt(state, [], run=run)
+    if expect:
+        assert got["verdict"] == judge.UPSTREAM and got["hunt"]["found"] == [expect]
+    else:
+        assert "verdict" not in got and min(asked) > "2019"  # nothing was cleared
+
+
+def test_calls_are_tried_again(monkeypatch):
+    import httpx
+    from backdate import web
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    answers = [httpx.ConnectTimeout("slow"), httpx.Response(503), httpx.Response(200)]
+
+    def request(*a, **k):
+        got = answers.pop(0)
+        if isinstance(got, Exception):
+            raise got
+        return got
+
+    monkeypatch.setattr(httpx, "request", request)
+    assert web.call("GET", "https://x").status_code == 200
+    answers[:] = [httpx.Response(404), httpx.Response(200)]
+    assert web.call("GET", "https://x").status_code == 404  # an answer is an answer
+    answers[:] = [httpx.ReadTimeout("slow")]
+    with pytest.raises(httpx.ReadTimeout):  # a slow model call is not started twice
+        web.call("POST", "https://x")
+    answers[:] = [httpx.ConnectError("down")] * 3
+    with pytest.raises(httpx.ConnectError):
+        web.call("GET", "https://x")
+
+
+def test_web_search_down_does_not_stop_the_check(monkeypatch):
+    import httpx
+    from backdate import scout
+
+    def down(*a):
+        raise httpx.ConnectError("down")
+
+    monkeypatch.setattr(scout, "search", down)
+    monkeypatch.setattr("backdate.pypi.releases", lambda n: {})
+    state = {"package": "p", "issue": {"repo": "a/b", "title": "t", "created_at": "2024"}, "attempts": [{"run": ran(SAME, 1, {"p": "1"})}]}
+    assert scout.find(state, [])["search_failed"] and scout.find(state, [])["suspects"] == []
+    assert scout.explain({"package": "a", "new": "2"}, state, []) == {}
+
+
+def test_a_lost_sandbox_is_replaced_once(monkeypatch):
+    import httpx2
+    from backdate import runner
+    calls = []
+
+    def once(*a, **k):
+        calls.append(a)
+        if len(calls) == 1:
+            raise httpx2.ConnectTimeout("lost")
+        return "ok"
+
+    monkeypatch.setattr(runner, "run_once", once)
+    assert runner.run("3.12", ["a"], "2024") == "ok" and len(calls) == 2

@@ -11,6 +11,7 @@ from . import check, judge, pypi, runner, scout
 POINTS = 4  # dates tried side by side in each round
 ROUNDS = 7
 DEEPER = (180, 540, 1100, 1830)  # days before the reported version came out
+RECENT = (30, 120, 365, 900)  # days before the report, when that oldest set cannot be installed
 
 
 def changed(low, high, package):
@@ -50,11 +51,11 @@ def named_in(log, packages, package):
     return sorted(n for n in packages if canonicalize_name(n) in found and n != package)[:4]
 
 
-def go_deeper(rolled, run_at):
-    """(low, high) when the error is already there with dependencies from the day the reported version came out.
+def go_deeper(rolled, run_at, steps=DEEPER):
+    """(low, high) when `rolled` already has the error: goes back from there until it is gone.
 
     `low` is None if it never went away, and `high` is then the oldest set that still has it."""
-    dates = [check.stamp(rolled["cutoff"], days=-days) for days in DEEPER]
+    dates = [check.stamp(rolled["cutoff"], days=-days) for days in steps]
     with runner.Pool(POINTS) as pool:
         results = list(pool.map(run_at, dates))
     high = {"date": rolled["cutoff"], "packages": rolled["run"]["packages"]}
@@ -94,6 +95,10 @@ def hunt(state, usage, model=None, run=runner.run):
             name, why = judge.verdict([], True, state["suspects"], now["rollback"])
             return {"rollback": now["rollback"], "verdict": name, "why": why,
                     "hunt": {"tried": sorted(tried, key=lambda t: t["date"]), "from": None, "to": None, "found": []}}
+    elif rolled["outcome"] == "run_failed":
+        low, high = go_deeper({"cutoff": reported, "run": base}, run_at, RECENT)
+        if not low:  # these dates are too recent to clear every release, so the verdict stays open
+            return {"hunt": {"tried": sorted(tried, key=lambda t: t["date"]), "from": None, "to": None, "found": []}}
     else:
         low, high = {"date": rolled["cutoff"], "packages": rolled["run"]["packages"]}, {"date": reported, "packages": base["packages"]}
     low, high = narrow(low, high, state["package"], lambda date: {**run_at(check.stamp(date, seconds=1), only), "date": date})

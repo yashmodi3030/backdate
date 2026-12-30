@@ -2,15 +2,16 @@
 import re
 from functools import lru_cache
 
-import httpx
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
+
+from . import web
 
 
 @lru_cache(maxsize=512)
 def project(name):
     """(info, releases) as PyPI gives them, both empty if the package is unknown."""
-    reply = httpx.get(f"https://pypi.org/pypi/{canonicalize_name(name)}/json", timeout=15, follow_redirects=True)
+    reply = web.call("GET", f"https://pypi.org/pypi/{canonicalize_name(name)}/json", timeout=15)
     if reply.status_code == 404:
         return {}, {}
     reply.raise_for_status()

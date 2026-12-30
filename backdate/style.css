@@ -46,7 +46,7 @@ textarea { min-height:150px; font:14px/1.5 ui-monospace,Consolas,monospace; resi
 .saved button { width:100%; height:100%; text-align:left; background:none; color:inherit; border:0; border-top:1px solid var(--line); border-radius:0; padding:14px 0; font-weight:400; }
 .saved button:hover b { text-decoration:underline; text-underline-offset:3px; }
 .saved b, .saved span { display:block; } .saved span { color:var(--soft); font-size:.95rem; }
-.runs { list-style:none; margin:4px 0 0; padding:0; }
+.runs { list-style:none; margin:4px 0 0; padding:0; } .runs + p { margin-top:14px; } form > textarea + button { align-self:flex-end; }
 .runs li { display:grid; grid-template-columns:1.1em 1fr auto; gap:10px; align-items:baseline; padding:3px 0; }
 .runs i { width:.8em; height:.8em; background:var(--line); align-self:center; }
 .runs .matches i { background:var(--fail); } .runs .passes i { background:var(--pass); } .runs .other i { background:var(--soft); }

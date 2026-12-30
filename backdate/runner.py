@@ -5,6 +5,8 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import httpx
+import httpx2
 from vercel.sandbox import sync as sandbox
 from vercel.sandbox.sync import NetworkPolicy, SandboxApiError, SandboxResources
 
@@ -56,7 +58,15 @@ def text(result):
     return re.sub(r"([=!_\-\u2500])\1{80,}", lambda m: m[1] * 10, re.sub(r"\n[\s\n]*\n\n", "\n\n", out))
 
 
-def run(python, requirements, cutoff, script=None, package_cutoffs=None, optional=(), label="", log_chars=LOG_CHARS):
+def run(*args, **options):
+    """`run_once`, a second time in a new sandbox if the connection to the first was lost."""
+    try:
+        return run_once(*args, **options)
+    except (httpx.TransportError, httpx2.TransportError):
+        return run_once(*args, **options)
+
+
+def run_once(python, requirements, cutoff, script=None, package_cutoffs=None, optional=(), label="", log_chars=LOG_CHARS):
     """Install packages as they stood at `cutoff`, switch the network off, then run the script.
 
     status: "install_failed" | "timeout" | "ran". Only "ran" can count as evidence.

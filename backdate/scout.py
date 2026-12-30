@@ -1,4 +1,5 @@
 """Step 3. Tavily and PyPI to at most three upstream releases worth testing."""
+import logging
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -7,9 +8,11 @@ import httpx
 from packaging.utils import canonicalize_name
 from pydantic import BaseModel
 
-from . import llm, pypi
+from . import llm, pypi, web
 from .judge import last_error
 from .read import squash
+
+log = logging.getLogger("backdate")
 
 MAX_SUSPECTS = 3
 MAX_SEARCHES = 3
@@ -57,8 +60,8 @@ def words(text):
 
 
 def search(query, avoid):
-    reply = httpx.post("https://api.tavily.com/search", timeout=30,
-                       headers={"Authorization": f"Bearer {os.environ['TAVILY_API_KEY']}"},
+    reply = web.call("POST", "https://api.tavily.com/search", timeout=30,
+                     headers={"Authorization": f"Bearer {os.environ['TAVILY_API_KEY']}"},
                        json={"query": query[:390], "max_results": 6, "search_depth": "advanced", "chunks_per_source": 3})
     reply.raise_for_status()
     # The report's own repository could simply contain the answer, so it is left out.
@@ -98,6 +101,14 @@ Copy it character for character into `quote`, with its page in `url`. If no resu
 
 def explain(suspect, state, usage, model=None):
     """{url, title, quote} from a page that explains an already proven release, or {} if none does."""
+    try:
+        return explained(suspect, state, usage, model)
+    except (httpx.HTTPError, llm.ModelError) as e:  # the release is proven either way
+        log.warning("no explanation for %s: %s", suspect["package"], e)
+        return {}
+
+
+def explained(suspect, state, usage, model):
     kind, message = last_error(state["attempts"][-1]["run"]["log"]) or ("", "")
     pages = search(squash(f"{suspect['package']} {suspect['new']} changelog {re.sub(r'/[^ ]+', '', message)[:150]}"), state["issue"]["repo"])
     found = "\n\n".join(f"URL: {p['url']}\nTitle: {p['title']}\n{p['text']}" for p in pages)
@@ -110,6 +121,14 @@ def explain(suspect, state, usage, model=None):
 
 
 def find(state, usage, model=None):
+    try:
+        return found(state, usage, model)
+    except httpx.HTTPError as e:  # without web search, the release dates are searched instead
+        log.error("web search failed: %s", e)
+        return {"suspects": [], "rejected": [], "searches": [], "pages": [], "search_failed": True}
+
+
+def found(state, usage, model):
     issue, run = state["issue"], state["attempts"][-1]["run"]
     installed = {canonicalize_name(n): v for n, v in run["packages"].items()}
     with ThreadPoolExecutor(16) as pool:

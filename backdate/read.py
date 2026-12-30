@@ -3,12 +3,11 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 
-import httpx
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 from pydantic import BaseModel, Field
 
-from . import llm, pypi
+from . import llm, pypi, web
 
 LINK = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+)/issues/(\d+)/?(?:[?#].*)?")
 BODY_CHARS = 20000
@@ -54,8 +53,7 @@ def fetch(url):
     headers = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
-    reply = httpx.get(f"https://api.github.com/repos/{owner}/{repo}/issues/{number}", headers=headers, timeout=15,
-                      follow_redirects=True)
+    reply = web.call("GET", f"https://api.github.com/repos/{owner}/{repo}/issues/{number}", headers=headers, timeout=15)
     if reply.status_code in (404, 410):
         raise UserError("GitHub has no public issue at that link.")
     if reply.status_code in (403, 429):
