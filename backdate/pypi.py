@@ -1,4 +1,5 @@
 """Facts from PyPI: which releases exist and when they were uploaded."""
+import re
 from functools import lru_cache
 
 import httpx
@@ -7,14 +8,27 @@ from packaging.version import InvalidVersion, Version
 
 
 @lru_cache(maxsize=512)
-def releases(name):
-    """{version: upload time} for stable releases that still have files. Empty if the package is unknown."""
+def project(name):
+    """(info, releases) as PyPI gives them, both empty if the package is unknown."""
     reply = httpx.get(f"https://pypi.org/pypi/{canonicalize_name(name)}/json", timeout=15, follow_redirects=True)
     if reply.status_code == 404:
-        return {}
+        return {}, {}
     reply.raise_for_status()
+    found = reply.json()
+    return found["info"], found["releases"]
+
+
+def links_to(name, repo):
+    """Does the package's own PyPI page point at this GitHub repository?"""
+    info = project(name)[0]
+    urls = [info.get("home_page"), *(info.get("project_urls") or {}).values()]
+    return any(re.search(rf"github\.com/{re.escape(repo)}(?:$|[/#?.])", u or "", re.I) for u in urls)
+
+
+def releases(name):
+    """{version: upload time} for stable releases that still have files. Empty if the package is unknown."""
     found = {}
-    for version, files in reply.json()["releases"].items():
+    for version, files in project(name)[1].items():
         files = [f for f in files if not f["yanked"]]
         try:
             if files and not Version(version).is_prerelease:

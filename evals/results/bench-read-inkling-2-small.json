@@ -1,0 +1,481 @@
+{
+ "summary": {
+  "provider": "OpenRouter",
+  "model": "thinkingmachines/inkling-2-small",
+  "step": "read",
+  "date": "2026-12-30 18:57",
+  "solved": 16,
+  "of": 16,
+  "reproduced": 0,
+  "same_when_repeated": 8,
+  "cost": 0.0121,
+  "cost_per_solved": 0.0008,
+  "calls": 16,
+  "p50_seconds": 1.9,
+  "p95_seconds": 3.7,
+  "facts_dropped_for_bad_quotes": 12,
+  "errors": 0
+ },
+ "rows": [
+  {
+   "case": "U1",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "openai==1.55.2",
+    "httpx==0.28.0"
+   ],
+   "facts": {
+    "package": "openai",
+    "package_version": "==1.55.2",
+    "python_version": "3.10",
+    "error_type": "TypeError",
+    "error_message": "AsyncClient.__init__() got an unexpected keyword argument 'proxies'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 2.1,
+     "tokens_in": 1172,
+     "tokens_out": 482,
+     "cost": 0.000521408
+    }
+   ]
+  },
+  {
+   "case": "U1",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "openai==1.55.2",
+    "httpx==0.28.0"
+   ],
+   "facts": {
+    "package_version": "==1.55.2",
+    "python_version": "3.10",
+    "error_type": "TypeError",
+    "error_message": "AsyncClient.__init__() got an unexpected keyword argument 'proxies'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.6,
+     "tokens_in": 1172,
+     "tokens_out": 360,
+     "cost": 0.000503472
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "environs<11.0.0",
+    "marshmallow>=4"
+   ],
+   "facts": {
+    "package_version": "<11.0.0",
+    "error_type": "AttributeError",
+    "error_message": "module 'marshmallow' has no attribute '__version_info__'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.8,
+     "tokens_in": 1001,
+     "tokens_out": 526,
+     "cost": 0.0008263
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "environs<11.0.0",
+    "marshmallow"
+   ],
+   "facts": {
+    "package_version": "<11.0.0",
+    "error_type": "AttributeError",
+    "error_message": "module 'marshmallow' has no attribute '__version_info__'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.8,
+     "tokens_in": 1001,
+     "tokens_out": 686,
+     "cost": 0.00077894
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "ducklingscript",
+    "click",
+    "typer"
+   ],
+   "facts": {
+    "package": "ducklingscript",
+    "error_type": "TypeError",
+    "error_message": "Parameter.make_metavar() missing 1 required positional argument: 'ctx'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 2.4,
+     "tokens_in": 1428,
+     "tokens_out": 514,
+     "cost": 0.00056224
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "ducklingscript",
+    "click",
+    "typer"
+   ],
+   "facts": {
+    "package": "ducklingscript",
+    "error_type": "TypeError",
+    "error_message": "Parameter.make_metavar() missing 1 required positional argument: 'ctx'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 2.6,
+     "tokens_in": 1428,
+     "tokens_out": 513,
+     "cost": 0.00056124
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "flask-api",
+    "flask==2.3.2",
+    "pytest==7.3.1",
+    "pluggy==1.0.0"
+   ],
+   "facts": {
+    "python_version": "3.11",
+    "error_type": "ImportError",
+    "error_message": "cannot import name 'JSONEncoder' from 'flask.json' (/tmp/flask-api/.venv/lib/python3.11/site-packages/flask/json/__init__.py)"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 3.7,
+     "tokens_in": 2735,
+     "tokens_out": 730,
+     "cost": 0.0015505
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "flask-api",
+    "flask==2.3.2",
+    "pytest==7.3.1",
+    "pluggy==1.0.0"
+   ],
+   "facts": {
+    "python_version": "3.11",
+    "error_type": "ImportError",
+    "error_message": "cannot import name 'JSONEncoder' from 'flask.json' (/tmp/flask-api/.venv/lib/python3.11/site-packages/flask/json/__init__.py)"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 2.3,
+     "tokens_in": 2735,
+     "tokens_out": 773,
+     "cost": 0.0015935
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "python-slugify==9.2.1",
+    "text-unidecode==1.3"
+   ],
+   "facts": {
+    "package_version": "==9.2.1",
+    "python_version": "3.14",
+    "wrong_output": "tom-apos-s-diner"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 2.6,
+     "tokens_in": 1370,
+     "tokens_out": 617,
+     "cost": 0.001028
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "python-slugify==9.2.1",
+    "text-unidecode==1.3"
+   ],
+   "facts": {
+    "package": "python-slugify",
+    "package_version": "==9.2.1",
+    "python_version": "3.14",
+    "wrong_output": "tom-apos-s-diner"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.7,
+     "tokens_in": 1370,
+     "tokens_out": 385,
+     "cost": 0.00044912
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "python-slugify==9.1.3"
+   ],
+   "facts": {
+    "package_version": "==9.1.3",
+    "python_version": "3.15",
+    "wrong_output": "\u0939-\u0928-\u0926-\u092d-\u0937"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.9,
+     "tokens_in": 1607,
+     "tokens_out": 385,
+     "cost": 0.00065974
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "python-slugify==9.1.3"
+   ],
+   "facts": {
+    "package_version": "==9.1.3",
+    "python_version": "3.15",
+    "wrong_output": "\u0939-\u0928-\u0926-\u092d-\u0937"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.9,
+     "tokens_in": 1607,
+     "tokens_out": 389,
+     "cost": 0.00043555
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "tomlkit==0.15.2"
+   ],
+   "facts": {
+    "package_version": "==0.15.2",
+    "python_version": "3.12",
+    "error_type": "ParseError",
+    "error_message": "Redefinition of an existing table at line 3 col 0"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.6,
+     "tokens_in": 1555,
+     "tokens_out": 496,
+     "cost": 0.00054778
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "tomlkit==0.15.2"
+   ],
+   "facts": {
+    "package_version": "==0.15.2",
+    "python_version": "3.12",
+    "error_type": "ParseError",
+    "error_message": "Redefinition of an existing table at line 3 col 0"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.9,
+     "tokens_in": 1555,
+     "tokens_out": 526,
+     "cost": 0.0009925
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "python-dotenv"
+   ],
+   "facts": {
+    "error_type": "FileNotFoundError",
+    "error_message": "[Errno 2] No such file or directory: '/tmp/nodir/.tmp_tjtn0_ek'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 2.0,
+     "tokens_in": 1148,
+     "tokens_out": 532,
+     "cost": 0.00059992
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "python-dotenv"
+   ],
+   "facts": {
+    "error_type": "FileNotFoundError",
+    "error_message": "[Errno 2] No such file or directory: '/tmp/nodir/.tmp_tjtn0_ek'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.8,
+     "tokens_in": 1148,
+     "tokens_out": 578,
+     "cost": 0.0004612
+    }
+   ]
+  }
+ ]
+}

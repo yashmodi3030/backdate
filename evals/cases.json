@@ -1,0 +1,14 @@
+{
+  "U1": {"issue": "openai/openai-python#1902", "package": "openai", "cause": ["httpx", "0.27.2", "0.28.0"], "use": "choose models"},
+  "U2": {"issue": "sloria/environs#416", "package": "environs", "cause": ["marshmallow", "3.26.1", "4.0.0"], "use": "choose models"},
+  "U5": {"issue": "DragonOfShuu/DucklingScript#9", "package": "ducklingscript", "cause": ["click", "8.1.8", "8.2.0"], "use": "choose models"},
+  "U8": {"issue": "flask-api/flask-api#151", "package": "flask-api", "cause": ["flask", "2.2.5", "2.3.0"], "use": "choose models"},
+  "O1": {"issue": "un33k/python-slugify#229", "package": "python-slugify", "cause": null, "use": "choose models"},
+  "O3": {"issue": "un33k/python-slugify#214", "package": "python-slugify", "cause": null, "use": "choose models"},
+  "P2": {"issue": "python-poetry/tomlkit#690", "package": "tomlkit", "cause": null, "use": "choose models"},
+  "P4": {"issue": "theskumar/python-dotenv#710", "package": "python-dotenv", "cause": null, "use": "choose models"},
+  "H1": {"issue": "SystemRDL/PeakRDL-html#61", "package": "peakrdl-html", "cause": ["markupsafe", "2.0.1", "2.1.0"], "use": "demo"},
+  "H2": {"issue": "mps-youtube/yewtube#1303", "package": "yewtube", "cause": ["httpx", "0.27.2", "0.28.0"], "use": "demo"},
+  "O2": {"issue": "un33k/python-slugify#219", "package": "python-slugify", "cause": null, "use": "demo"},
+  "P1": {"issue": "tkem/cachetools#440", "package": "cachetools", "cause": null, "use": "demo"}
+}

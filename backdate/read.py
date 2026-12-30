@@ -109,15 +109,26 @@ def default_python(created_at):
     return "3.9" if year < 2023 else "3.11" if year < 2026 else "3.12"
 
 
+def find_package(repo, guess, quoted_fact):
+    """The PyPI name. Best evidence is a PyPI page that links to this repository, then the reporter's words, then the repository name."""
+    name = repo.split("/")[1]
+    options = [guess, name, re.sub(r"^(python|py)[-_.]|[-_.](python|py)$", "", name, flags=re.I)]
+    options = [canonicalize_name(n) for n in options if re.fullmatch(r"[\w.-]+", n) and pypi.releases(n)]
+    linked = [n for n in options if pypi.links_to(n, repo)]
+    if linked:
+        return linked[0]
+    if quoted_fact and canonicalize_name(guess) in options:
+        return canonicalize_name(guess)
+    return canonicalize_name(name) if canonicalize_name(name) in options else None
+
+
 def read(issue, usage, model=None):
     source = f"{issue['title']}\n{issue['body'][:BODY_CHARS]}"
     user = f"Repository: {issue['repo']}\nReported: {issue['created_at']}\n\n{llm.data('bug report', source)}"
-    facts, dropped = verify(llm.ask("read", SYSTEM, user, Facts, usage, model), source)
-
-    # The repository name is evidence too, so it can stand in for a quote.
-    name = issue["repo"].split("/")[1]
-    package = next((canonicalize_name(n) for n in (facts.package and facts.package.value, name)
-                    if n and re.fullmatch(r"[\w.-]+", n) and pypi.releases(n)), None)
+    raw = llm.ask("read", SYSTEM, user, Facts, usage, model)
+    guess = raw.package.value if raw.package else ""
+    facts, dropped = verify(raw, source)
+    package = find_package(issue["repo"], guess, facts.package)
     missing = []
     if not package:
         missing.append("the name of the package on PyPI")

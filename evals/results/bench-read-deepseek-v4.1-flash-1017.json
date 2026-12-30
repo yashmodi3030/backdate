@@ -1,0 +1,474 @@
+{
+ "summary": {
+  "provider": "OpenRouter",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "step": "read",
+  "date": "2026-12-30 18:57",
+  "solved": 16,
+  "of": 16,
+  "reproduced": 0,
+  "same_when_repeated": 8,
+  "cost": 0.0063,
+  "cost_per_solved": 0.0004,
+  "calls": 16,
+  "p50_seconds": 3.6,
+  "p95_seconds": 12.5,
+  "facts_dropped_for_bad_quotes": 5,
+  "errors": 0
+ },
+ "rows": [
+  {
+   "case": "U1",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "openai==1.55.2",
+    "httpx==0.28.0"
+   ],
+   "facts": {
+    "package": "openai",
+    "package_version": "==1.55.2",
+    "python_version": "3.10",
+    "error_type": "TypeError",
+    "error_message": "AsyncClient.__init__() got an unexpected keyword argument 'proxies'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 2.4,
+     "tokens_in": 1018,
+     "tokens_out": 462,
+     "cost": 0.000288202
+    }
+   ]
+  },
+  {
+   "case": "U1",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "openai==1.55.2",
+    "httpx==0.28.0"
+   ],
+   "facts": {
+    "package": "openai",
+    "package_version": "==1.55.2",
+    "python_version": "3.10",
+    "error_type": "TypeError",
+    "error_message": "AsyncClient.__init__() got an unexpected keyword argument 'proxies'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 3.4,
+     "tokens_in": 1018,
+     "tokens_out": 585,
+     "cost": 0.00021622
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "environs<11.0.0",
+    "marshmallow==4.*"
+   ],
+   "facts": {
+    "package": "environs",
+    "package_version": "<11.0.0",
+    "error_type": "AttributeError",
+    "error_message": "module 'marshmallow' has no attribute '__version_info__'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 4.7,
+     "tokens_in": 837,
+     "tokens_out": 1677,
+     "cost": 0.000236857
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "environs<11.0.0",
+    "marshmallow>=4"
+   ],
+   "facts": {
+    "package_version": "<11.0.0",
+    "error_type": "AttributeError",
+    "error_message": "module 'marshmallow' has no attribute '__version_info__'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 3.2,
+     "tokens_in": 837,
+     "tokens_out": 907,
+     "cost": 0.000127717
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "ducklingscript",
+    "click",
+    "typer"
+   ],
+   "facts": {
+    "package": "ducklingscript",
+    "error_type": "TypeError",
+    "error_message": "Parameter.make_metavar() missing 1 required positional argument: 'ctx'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 4.4,
+     "tokens_in": 1197,
+     "tokens_out": 678,
+     "cost": 0.00025128
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "ducklingscript",
+    "click",
+    "typer"
+   ],
+   "facts": {
+    "package": "ducklingscript",
+    "error_type": "TypeError",
+    "error_message": "Parameter.make_metavar() missing 1 required positional argument: 'ctx'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 4.8,
+     "tokens_in": 1197,
+     "tokens_out": 1472,
+     "cost": 0.00050145
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "flask-api",
+    "flask==2.3.2",
+    "pytest==7.3.1",
+    "pluggy==1.0.0"
+   ],
+   "facts": {
+    "python_version": "3.11",
+    "error_type": "ImportError",
+    "error_message": "cannot import name 'JSONEncoder' from 'flask.json' (/tmp/flask-api/.venv/lib/python3.11/site-packages/flask/json/__init__.py)"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 8.1,
+     "tokens_in": 2334,
+     "tokens_out": 1459,
+     "cost": 0.0007353
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "flask-api",
+    "flask==2.3.2",
+    "pytest==7.3.1",
+    "pluggy==1.0.0"
+   ],
+   "facts": {
+    "python_version": "3.11",
+    "error_type": "ImportError",
+    "error_message": "cannot import name 'JSONEncoder' from 'flask.json' (/tmp/flask-api/.venv/lib/python3.11/site-packages/flask/json/__init__.py)"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 5.5,
+     "tokens_in": 2334,
+     "tokens_out": 1450,
+     "cost": 0.00064859
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "python-slugify==9.2.1",
+    "text-unidecode==1.3"
+   ],
+   "facts": {
+    "package": "python-slugify",
+    "package_version": "==9.2.1",
+    "python_version": "3.14",
+    "wrong_output": "tom-apos-s-diner"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 2.1,
+     "tokens_in": 1131,
+     "tokens_out": 547,
+     "cost": 0.00026589
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "python-slugify==9.2.1",
+    "text-unidecode==1.3"
+   ],
+   "facts": {
+    "package": "python-slugify",
+    "package_version": "==9.2.1",
+    "python_version": "3.14",
+    "wrong_output": "tom-apos-s-diner"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 3.6,
+     "tokens_in": 1131,
+     "tokens_out": 631,
+     "cost": 0.000274125
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "python-slugify==9.1.3"
+   ],
+   "facts": {
+    "package": "python-slugify",
+    "package_version": "==9.1.3",
+    "python_version": "3.15",
+    "wrong_output": "\u0939-\u0928-\u0926-\u092d-\u0937"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 12.5,
+     "tokens_in": 1345,
+     "tokens_out": 3382,
+     "cost": 0.000973665
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "python-slugify==9.1.3"
+   ],
+   "facts": {
+    "package": "python-slugify",
+    "package_version": "==9.1.3",
+    "python_version": "3.15",
+    "wrong_output": "i-stanbul"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 4.3,
+     "tokens_in": 1345,
+     "tokens_out": 789,
+     "cost": 0.0002905
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "tomlkit==0.15.2"
+   ],
+   "facts": {
+    "package": "tomlkit",
+    "package_version": "==0.15.2",
+    "python_version": "3.12",
+    "error_type": "ParseError",
+    "error_message": "Redefinition of an existing table at line 3 col 0"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 2.2,
+     "tokens_in": 1262,
+     "tokens_out": 701,
+     "cost": 0.0007992
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [],
+   "requirements": [
+    "tomlkit==0.15.2"
+   ],
+   "facts": {
+    "package": "tomlkit",
+    "package_version": "==0.15.2",
+    "python_version": "3.12",
+    "error_type": "ParseError",
+    "error_message": "Redefinition of an existing table at line 3 col 0"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 3.6,
+     "tokens_in": 1262,
+     "tokens_out": 810,
+     "cost": 0.000361816
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "python-dotenv"
+   ],
+   "facts": {
+    "error_type": "FileNotFoundError",
+    "error_message": "[Errno 2] No such file or directory: '/tmp/nodir/.tmp_tjtn0_ek'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 1.4,
+     "tokens_in": 942,
+     "tokens_out": 400,
+     "cost": 0.00012617
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "read",
+   "solved": true,
+   "error": null,
+   "dropped": [
+    "package"
+   ],
+   "requirements": [
+    "python-dotenv"
+   ],
+   "facts": {
+    "error_type": "FileNotFoundError",
+    "error_message": "[Errno 2] No such file or directory: '/tmp/nodir/.tmp_tjtn0_ek'"
+   },
+   "usage": [
+    {
+     "step": "read",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 2.8,
+     "tokens_in": 942,
+     "tokens_out": 524,
+     "cost": 0.000213642
+    }
+   ]
+  }
+ ]
+}

@@ -6,6 +6,32 @@ from .read import BODY_CHARS
 
 ATTEMPTS = 3
 
+# Runs in the sandbox before the first try, so the model does not have to guess names inside the package.
+LOOK = """import importlib.metadata as m, re
+d = m.distribution({package!r})
+for e in d.entry_points:
+    if e.group == "console_scripts":
+        print("command:", e.name, "=", e.value)
+files = [f for f in d.files or [] if str(f).endswith(".py") and "test" not in str(f)]
+print("files:", " ".join(map(str, files[:60])))
+left = 4000
+for f in files:
+    lines = f.locate().read_text("utf-8", "replace").splitlines()
+    for i, line in enumerate(lines):
+        if left > 0 and any(w in line for w in {words!r}):
+            part = f"--- {{f}} line {{i + 1}}\\n" + "\\n".join(lines[max(0, i - 6):i + 3])
+            print(part)
+            left -= len(part)
+"""
+
+
+def look(state, run):
+    """A run that lists the package's commands, files and the lines that mention the reported names."""
+    message = (state["facts"].get("error_message") or {}).get("value", "")
+    words = [w for w in re.findall(r"['\"`]([\w.]{4,})['\"`]", message)][:4]
+    return run(state["python"], state["requirements"], state["issue"]["created_at"],
+               LOOK.format(package=state["package"], words=words), optional=state["requirements"][1:])
+
 SYSTEM = """You write a short Python script that reproduces a reported bug, to be run as `python repro.py`.
 
 Rules:
@@ -49,7 +75,12 @@ def repair(state, healthy_log, usage, model=None):
 def write(state, usage, model=None, run=runner.run):
     """Up to three tries. Each retry sees what the last one did in the sandbox."""
     issue, facts = state["issue"], state["facts"]
-    base = task(state)
+    seen = look(state, run)
+    if seen["status"] == "install_failed":
+        return {"reproduced": False, "script": None, "attempts": [
+            {"script": "", "run": seen, "why": "the environment could not be installed"}]}
+    state["requirements"] = seen["requirements"]
+    base = task(state) + "\n\n" + llm.data("inside the installed package", seen["log"])
     attempts = []
     for _ in range(ATTEMPTS):
         history = "".join(
@@ -62,14 +93,10 @@ def write(state, usage, model=None, run=runner.run):
         if attempt["why"]:
             attempt["why"] = f"rejected before running, because {attempt['why']}"
             continue
-        attempt["run"] = run(state["python"], state["requirements"], issue["created_at"], code,
-                             optional=state["requirements"][1:])
-        state["requirements"] = attempt["run"]["requirements"]
+        attempt["run"] = run(state["python"], state["requirements"], issue["created_at"], code)
         result = judge.outcome(attempt["run"], facts, state["package"])
         attempt["why"] = {"matches": "same error as reported", "passes": "the script finished without the reported problem",
                           "other_error": "it failed in a different way", "run_failed": "it could not be installed or ran too long"}[result]
         if result == "matches":
             return {"reproduced": True, "script": code, "attempts": attempts, "requirements": state["requirements"]}
-        if attempt["run"]["status"] == "install_failed":
-            break  # another script cannot fix an install
     return {"reproduced": False, "script": None, "attempts": attempts}

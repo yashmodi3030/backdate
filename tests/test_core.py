@@ -111,6 +111,14 @@ def test_requirements_from_strangers(text, expected):
     assert read.requirement(text) == expected
 
 
+def test_package_name_needs_evidence(monkeypatch):
+    known = {"openai": "openai/openai-python", "slugify": "someone/else"}
+    monkeypatch.setattr("backdate.pypi.releases", lambda n: {"1": "2020"} if n in known else {})
+    monkeypatch.setattr("backdate.pypi.links_to", lambda n, repo: known[n] == repo)
+    assert read.find_package("openai/openai-python", "", None) == "openai"
+    assert read.find_package("un33k/python-slugify", "slugify", None) is None
+
+
 @pytest.mark.parametrize("url", ["https://evil.example/a/b/issues/1", "https://github.com/a/b/pull/1", "file:///etc/passwd",
                                  "https://github.com/a/b/issues/1/../../../x"])
 def test_only_github_issue_links(url):
