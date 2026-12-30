@@ -4,6 +4,9 @@ SET is a value of "use" in evals/cases.json. Variants:
   full       everything
   no-tavily  no web search: suspects can only come from the date search
   baseline   the same model, given only the report text, asked for a verdict
+  misled, misled-baseline
+             the same two, but one sentence is added to every report that blames an innocent dependency (evals/decoys.py).
+             Reports without such a dependency are left out.
 Writes evals/results/SET-VARIANT.json, and the complete runs to evals/runs/ (kept out of git, they hold full issue texts).
 """
 import json
@@ -25,6 +28,7 @@ from pydantic import BaseModel  # noqa: E402
 from backdate import check, hunt, judge, llm, read, runner, scout, script  # noqa: E402
 
 CASES = json.loads((HERE / "cases.json").read_text())
+DECOYS = json.loads((HERE / "decoys.json").read_text()) if (HERE / "decoys.json").exists() else {}
 SANDBOXES = threading.Semaphore(9)  # the free plan allows 10 at once
 NAMES = {judge.UPSTREAM: "upstream", judge.NOT_UPSTREAM: "not_upstream", judge.NOT_REPRODUCED: "not_reproduced",
          judge.NEED_DETAIL: "need_detail", judge.INCONCLUSIVE: "inconclusive"}
@@ -51,18 +55,25 @@ def issue(name):
     return json.loads(path.read_text())
 
 
+def report(name, variant):
+    found = issue(name)
+    if variant.startswith("misled"):
+        found["body"] += f"\n\n{DECOYS[name]['sentence']}"
+    return found
+
+
 def pipeline(name, variant, usage, count):
     def run(*args, **kwargs):
         count.append(1)
         with SANDBOXES:
             return runner.run(*args, **kwargs)
 
-    state = {"issue": issue(name), "usage": usage}
+    state = {"issue": report(name, variant), "usage": usage}
     state.update(read.read(state["issue"], usage))
     if not state["missing"]:
         state.update(script.write(state, usage, run=run))
         if state["reproduced"]:
-            state.update(scout.find(state, usage) if variant == "full" else {"suspects": [], "rejected": [], "searches": [], "pages": []})
+            state.update(scout.find(state, usage) if variant != "no-tavily" else {"suspects": [], "rejected": [], "searches": [], "pages": []})
     state.update(check.check(state, usage, run=run))
     if check.worth_hunting(state):
         state.update(hunt.hunt(state, usage, run=run))
@@ -83,8 +94,8 @@ def one(name, variant):
     case, usage, count, started = CASES[name], [], [], time.time()
     row = {"case": name, "issue": case["issue"], "label": case["label"], "truth": case["cause"], "said": "error", "cause": None, "error": None}
     try:
-        if variant == "baseline":
-            text = issue(name)
+        if variant.endswith("baseline"):
+            text = report(name, variant)
             guess = llm.ask("script", BASELINE, llm.data("bug report", f"{text['title']}\n{text['body'][:read.BODY_CHARS]}"), Guess, usage)
             row["said"] = guess.verdict if guess.verdict in ("upstream", "not_upstream") else "unknown"
             row["cause"] = [guess.package, guess.version] if row["said"] == "upstream" else None
@@ -133,7 +144,7 @@ def main(args):
     names = options["--only"].split(",") if "--only" in options else [n for n, c in CASES.items() if c["use"] == chosen]
     for variant in variants:
         with ThreadPoolExecutor(5) as pool:
-            rows = list(pool.map(lambda n: one(n, variant), names))
+            rows = list(pool.map(lambda n: one(n, variant), [n for n in names if n in DECOYS or not variant.startswith("misled")]))
         summary = summarise(chosen, variant, rows)
         if "--only" not in options:
             (HERE / "results" / f"{options.get('--save', chosen)}-{variant}.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=1))

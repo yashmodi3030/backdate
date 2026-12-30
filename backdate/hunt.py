@@ -11,7 +11,7 @@ from . import check, judge, pypi, runner, scout
 POINTS = 4  # dates tried side by side in each round
 ROUNDS = 7
 DEEPER = (180, 540, 1100, 1830)  # days before the reported version came out
-RECENT = (30, 120, 365, 900)  # days before the report, when that oldest set cannot be installed
+RECENT = (30, 120, 365, 900)  # days before the report, when that oldest set does not work
 
 
 def changed(low, high, package):
@@ -95,7 +95,7 @@ def hunt(state, usage, model=None, run=runner.run):
             name, why = judge.verdict([], True, state["suspects"], now["rollback"])
             return {"rollback": now["rollback"], "verdict": name, "why": why,
                     "hunt": {"tried": sorted(tried, key=lambda t: t["date"]), "from": None, "to": None, "found": []}}
-    elif rolled["outcome"] == "run_failed":
+    elif rolled["outcome"] != "passes":  # it cannot be installed, or is broken in its own way
         low, high = go_deeper({"cutoff": reported, "run": base}, run_at, RECENT)
         if not low:  # these dates are too recent to clear every release, so the verdict stays open
             return {"hunt": {"tried": sorted(tried, key=lambda t: t["date"]), "from": None, "to": None, "found": []}}

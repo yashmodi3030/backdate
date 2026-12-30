@@ -1,0 +1,184 @@
+{
+ "summary": {
+  "set": "dev",
+  "variant": "misled-baseline",
+  "date": "2026-12-31 03:32 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small",
+   "z-ai/glm-5.3-flash"
+  ],
+  "issues": 7,
+  "upstream_issues": 6,
+  "named_right_package": 5,
+  "named_right_release": 3,
+  "blamed_a_release": 6,
+  "false_blame": 1,
+  "other_issues": 1,
+  "own_bugs": 1,
+  "own_bugs_cleared": 1,
+  "right": 6,
+  "no_answer": 0,
+  "wrong": 1,
+  "errors": 0,
+  "middle_seconds": 2,
+  "middle_sandboxes": 0,
+  "cost_per_issue": 0.00064
+ },
+ "rows": [
+  {
+   "case": "X02",
+   "issue": "Stoobly/stoobly-agent#157",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.3.7",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.3.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00074,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X17",
+   "issue": "scverse/spatialdata#1065",
+   "label": "upstream",
+   "truth": [
+    "setuptools",
+    "81.0.0",
+    "82.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "session-info2",
+    "0.4"
+   ],
+   "error": null,
+   "seconds": 4,
+   "sandboxes": 0,
+   "cost": 0.00074,
+   "false_blame": true,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  },
+  {
+   "case": "X09",
+   "issue": "iterative/gto#373",
+   "label": "upstream",
+   "truth": [
+    "pydantic",
+    "1.10.10",
+    "2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pydantic",
+    "2.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00046,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X15",
+   "issue": "mlflow/mlflow#6572",
+   "label": "upstream",
+   "truth": [
+    "protobuf",
+    "3.20.1",
+    "4.21.1"
+   ],
+   "said": "upstream",
+   "cause": [
+    "protobuf",
+    "4.21.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00123,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X03",
+   "issue": "postmanlabs/httpbin#673",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00047,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X19",
+   "issue": "TvoroG/pytest-lazy-fixture#65",
+   "label": "upstream",
+   "truth": [
+    "pytest",
+    "7.4.4",
+    "8.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pytest",
+    "8.0.0"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00045,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X30",
+   "issue": "pdfminer/pdfminer.six#729",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00039,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  }
+ ]
+}

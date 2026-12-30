@@ -147,6 +147,6 @@ def check(state, usage, model=None, run=runner.run):
 def worth_hunting(state):
     """The bug is real and has dependencies around it, but no release has been shown to cause it."""
     rollback = state.get("rollback") or {}
-    can_search = rollback.get("outcome") in ("passes", "matches") or (rollback.get("run") or {}).get("status") == "install_failed"
+    can_search = rollback.get("outcome") in ("passes", "matches", "other_error") or (rollback.get("run") or {}).get("status") == "install_failed"
     return bool(state.get("reproduced") and can_search
                 and not any(judge.pair(s) == "cause" for s in state["suspects"]))

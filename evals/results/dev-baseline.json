@@ -1,0 +1,287 @@
+{
+ "summary": {
+  "set": "dev",
+  "variant": "baseline",
+  "date": "2026-12-31 03:29 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small",
+   "z-ai/glm-5.3-flash"
+  ],
+  "issues": 13,
+  "upstream_issues": 7,
+  "named_right_package": 7,
+  "named_right_release": 3,
+  "blamed_a_release": 7,
+  "false_blame": 0,
+  "other_issues": 6,
+  "own_bugs": 4,
+  "own_bugs_cleared": 4,
+  "right": 13,
+  "no_answer": 0,
+  "wrong": 0,
+  "errors": 0,
+  "middle_seconds": 1,
+  "middle_sandboxes": 0,
+  "cost_per_issue": 0.0004
+ },
+ "rows": [
+  {
+   "case": "X02",
+   "issue": "Stoobly/stoobly-agent#157",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.3.7",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00071,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X17",
+   "issue": "scverse/spatialdata#1065",
+   "label": "upstream",
+   "truth": [
+    "setuptools",
+    "81.0.0",
+    "82.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "setuptools",
+    "82"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00017,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X09",
+   "issue": "iterative/gto#373",
+   "label": "upstream",
+   "truth": [
+    "pydantic",
+    "1.10.10",
+    "2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pydantic",
+    "2.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00042,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X15",
+   "issue": "mlflow/mlflow#6572",
+   "label": "upstream",
+   "truth": [
+    "protobuf",
+    "3.20.1",
+    "4.21.1"
+   ],
+   "said": "upstream",
+   "cause": [
+    "protobuf",
+    "4.21.0"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.0006,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X18",
+   "issue": "florimondmanca/asgi-lifespan#71",
+   "label": "upstream",
+   "truth": [
+    "starlette",
+    "0.52.1",
+    "1.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "starlette",
+    "1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00023,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X03",
+   "issue": "postmanlabs/httpbin#673",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00026,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X19",
+   "issue": "TvoroG/pytest-lazy-fixture#65",
+   "label": "upstream",
+   "truth": [
+    "pytest",
+    "7.4.4",
+    "8.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pytest",
+    "8.0.0"
+   ],
+   "error": null,
+   "seconds": 4,
+   "sandboxes": 0,
+   "cost": 0.00024,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X30",
+   "issue": "pdfminer/pdfminer.six#729",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00071,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X24",
+   "issue": "more-itertools/more-itertools#713",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.0003,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X21",
+   "issue": "Delgan/loguru#647",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00039,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X29",
+   "issue": "rr-/docstring_parser#66",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00027,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X34",
+   "issue": "jmcnamara/XlsxWriter#873",
+   "label": "usage_error",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00034,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X38",
+   "issue": "py-pdf/pypdf#1565",
+   "label": "unclear",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00062,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  }
+ ]
+}
