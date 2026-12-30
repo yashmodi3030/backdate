@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backdate: is this bug yours?</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root { --paper:#eef3f6; --sheet:#fff; --ink:#15233f; --soft:#52617c; --line:#c9d4dd; --fail:#a8231c; --pass:#0f6b4c; --marker:#ffe16b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:56px 24px 96px; }
+h1 { font-size:clamp(2.2rem,6vw,3.9rem); line-height:1.03; letter-spacing:-.035em; font-weight:800; margin:0 0 18px; max-width:14ch; }
+h2 { font-size:1.3rem; letter-spacing:-.01em; margin:0 0 10px; }
+p { max-width:66ch; margin:0 0 12px; }
+a { color:inherit; text-underline-offset:3px; }
+.brand { font-weight:800; margin:0 0 44px; }
+form { display:flex; gap:10px; margin:28px 0 8px; flex-wrap:wrap; }
+label { flex-basis:100%; font-weight:500; }
+input { flex:1 1 320px; min-width:0; font:inherit; padding:13px 15px; border:2px solid var(--ink); border-radius:4px; background:var(--sheet); color:inherit; }
+button { font:inherit; font-weight:700; padding:13px 22px; border:2px solid var(--ink); border-radius:4px; background:var(--ink); color:#fff; cursor:pointer; }
+button:disabled { opacity:.5; cursor:default; }
+:focus-visible { outline:3px solid #2f6fed; outline-offset:2px; }
+.note { color:var(--soft); font-size:.95rem; }
+.problem { color:var(--fail); font-weight:500; }
+#steps { list-style:none; margin:36px 0 0; padding:0; }
+#steps > li { border-top:1px solid var(--line); padding:18px 0; display:grid; grid-template-columns:210px 1fr; gap:6px 28px; }
+#steps b { font-weight:700; }
+#steps li > div { min-width:0; }
+#steps li.now b::after { content:""; display:inline-block; width:.6em; height:.6em; margin-left:.6em; border-radius:50%; background:var(--ink); animation:beat 1s infinite alternate; }
+@keyframes beat { to { opacity:.15; } }
+@media (prefers-reduced-motion:reduce) { #steps li.now b::after { animation:none; } }
+dl { margin:0; display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; }
+dt { color:var(--soft); } dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+mark { background:var(--marker); color:inherit; padding:1px 3px; }
+#card { background:var(--sheet); border:2px solid var(--ink); border-radius:4px; padding:32px; margin-top:28px; }
+#card h2.verdict { font-size:clamp(1.6rem,4vw,2.4rem); line-height:1.1; letter-spacing:-.025em; font-weight:800; }
+.pair { display:grid; grid-template-columns:1fr 1fr; margin:22px 0 10px; }
+.run { padding:16px 18px; min-width:0; color:#fff; }
+.run strong { display:block; font-size:1.35rem; line-height:1.2; overflow-wrap:anywhere; }
+.matches { background:var(--fail); } .passes { background:var(--pass); } .other { background:var(--soft); }
+.run pre { background:rgba(0,0,0,.24); }
+pre { margin:12px 0 0; padding:12px; max-height:230px; overflow:auto; font:13px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--paper); border-radius:3px; }
+section { margin-top:30px; }
+summary { cursor:pointer; font-weight:500; }
+@media (max-width:640px) { main { padding-top:32px; } #steps > li { grid-template-columns:1fr; } .pair { grid-template-columns:1fr; } #card { padding:22px 18px; } }
+</style>
+</head>
+<body>
+<main>
+<p class="brand">Backdate</p>
+<h1>Is this bug yours, or did something under you change?</h1>
+<p>Paste an issue from a Python project. Backdate reproduces it in a sandbox, then runs the same script before and after the release it suspects.</p>
+<form id="form">
+  <label for="url">Public GitHub issue link</label>
+  <input id="url" type="url" required placeholder="https://github.com/owner/repo/issues/123" autocomplete="off">
+  <button id="go">Check issue</button>
+</form>
+<p class="note">Takes one to three minutes. Nothing is posted to GitHub. Only the original report is read, not the comments.</p>
+<p id="problem" class="problem" role="alert"></p>
+<ol id="steps" aria-live="polite"></ol>
+<div id="card" hidden></div>
+</main>
+<script>
+// Everything shown here comes from strangers, so it is only ever added as text.
+const el = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.filter(k => k != null));
+  return node;
+};
+const $ = id => document.getElementById(id);
+const link = (url, text) => /^https?:\/\//.test(url) ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : text;
+const count = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+const NAMES = { read: "Read the report", script: "Reproduce it", scout: "Find what changed", check: "Test before and after" };
+const LABELS = { package: "Package", package_version: "Version", python_version: "Python", error_type: "Error", error_message: "Message", wrong_output: "Wrong output" };
+const WHAT = { matches: "Fails as reported", passes: "Passes", other_error: "Fails differently", run_failed: "Could not run" };
+
+const show = {
+  read(s) {
+    const list = el("dl");
+    for (const [key, label] of Object.entries(LABELS)) {
+      if (s.facts[key]) list.append(el("dt", {}, label), el("dd", {}, el("mark", { title: "Copied from the report" }, s.facts[key].quote)));
+    }
+    if (!s.facts.package && s.package) list.prepend(el("dt", {}, "Package"), el("dd", {}, `${s.package}, from the repository name`));
+    const out = el("div", {}, list);
+    if (s.assumed.length) out.append(el("p", { className: "note" }, `Not in the report, so assumed: ${s.assumed.join("; ")}.`));
+    if (s.missing.length) out.append(el("p", {}, `Missing: ${s.missing.join("; ")}.`));
+    return out;
+  },
+  script(s) {
+    const out = el("div", {}, el("p", {}, s.reproduced ? `Same error as reported, on try ${s.attempts.length}.` : `Not reproduced in ${count(s.attempts.length, "try", "tries")}.`));
+    s.attempts.forEach((a, i) => out.append(el("details", {}, el("summary", {}, `Try ${i + 1}: ${a.why}`), el("pre", {}, a.script), a.run ? el("pre", {}, a.run.log || "No output") : null)));
+    return out;
+  },
+  scout(s) {
+    const out = el("div", {}, el("p", {}, s.suspects.length ? `${count(s.suspects.length, "release")} worth testing, from ${count(s.pages.length, "page")} Tavily found.` : `No upstream release is backed by the ${count(s.pages.length, "page")} Tavily found.`));
+    for (const x of s.suspects) out.append(el("p", {}, el("b", {}, `${x.package} ${x.new}`), `, released ${x.released.slice(0, 10)}. `, el("mark", {}, x.quote), " ", link(x.url, "Source")));
+    return out;
+  },
+  check(s) { return el("div", {}, el("p", {}, s.verdict + ".")); },
+};
+
+function run(title, outcome, log) {
+  const tone = outcome === "matches" || outcome === "passes" ? outcome : "other";
+  return el("div", { className: `run ${tone}` }, el("strong", {}, title), WHAT[outcome], el("pre", { tabIndex: 0 }, log || "No output"));
+}
+
+function card(s) {
+  const box = $("card");
+  box.replaceChildren(el("h2", { className: "verdict" }, s.verdict), el("p", {}, s.why),
+    el("p", { className: "note" }, link(s.issue.url, `${s.issue.repo} #${s.issue.number}: ${s.issue.title}`)));
+  for (const x of s.suspects) {
+    const part = el("section", {}, el("h2", {}, `Same script, only ${x.package} changed`),
+      el("div", { className: "pair" }, run(`${x.package} ${x.old}`, x.outcomes.B, x.runs.B.log), run(`${x.package} ${x.new}`, x.outcomes.A, x.runs.A.log)));
+    if (x.also_changed.length) part.append(el("p", {}, `Other packages had to change with it: ${x.also_changed.join("; ")}.`));
+    part.append(el("p", {}, "What upstream says: ", el("mark", {}, x.quote), " ", link(x.url, x.title)));
+    box.append(part);
+  }
+  if (s.rollback && s.rollback.run) {
+    box.append(el("section", {}, el("h2", {}, "Every dependency rolled back"),
+      el("div", { className: "pair" }, run(`As of ${s.rollback.date}`, s.rollback.outcome, s.rollback.run.log), run(`As of ${s.issue.created_at.slice(0, 10)}, the report`, "matches", s.attempts.at(-1).run.log))));
+  }
+  if (s.script) {
+    const r = s.attempts.at(-1).run;
+    box.append(el("section", {}, el("details", {}, el("summary", {}, "Script and environment"), el("pre", {}, s.script),
+      el("pre", {}, `Python ${r.python}\nPackages as of ${r.cutoff}\n` + Object.entries(r.packages).map(p => p.join("==")).join("\n")))));
+  }
+  const models = [...new Set(s.usage.map(u => `${u.model} on ${u.provider}`))].join(", ");
+  box.append(el("section", {}, el("p", { className: "note" }, `The verdict was decided by code from the runs above, not by a model. Models used to read, search and write the script: ${models}.`)));
+  box.hidden = false;
+}
+
+async function post(step, body) {
+  const reply = await fetch(`/api/${step}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await reply.json().catch(() => ({}));
+  if (!reply.ok) throw new Error(data.error || "The server did not answer. Try again.");
+  return data;
+}
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("steps").replaceChildren(); $("card").hidden = true; $("problem").textContent = ""; $("go").disabled = true;
+  let step = "read", body = { url: $("url").value.trim() }, row;
+  try {
+    while (step !== "done") {
+      row = el("li", { className: "now" }, el("b", {}, NAMES[step]), el("div", { className: "note" }, "Working on it"));
+      $("steps").append(row);
+      body = await post(step, body);
+      const state = JSON.parse(body.state);
+      row.className = "";
+      row.lastChild.replaceWith(show[step](state));
+      if (state.next === "done") card(state);
+      step = state.next;
+    }
+  } catch (error) {
+    if (row) row.remove();
+    $("problem").textContent = error.message;
+  }
+  $("go").disabled = false;
+});
+</script>
+</body>
+</html>

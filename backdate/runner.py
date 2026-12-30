@@ -1,0 +1,85 @@
+"""Runs one script in one throwaway sandbox. Every environment gets its own, so runs cannot affect each other."""
+import re
+import time
+
+from vercel.sandbox import sync as sandbox
+from vercel.sandbox.sync import NetworkPolicy
+
+# PyPI for packages, the rest only to download older Python versions.
+INSTALL_HOSTS = [
+    "pypi.org",
+    "files.pythonhosted.org",
+    "github.com",
+    "release-assets.githubusercontent.com",
+    "releases.astral.sh",
+]
+RUN_SECONDS = 60
+LOG_CHARS = 6000
+# Wide, plain tracebacks: some command line tools draw boxes that cut messages in half.
+SCRIPT_ENV = {"COLUMNS": "1000", "NO_COLOR": "1", "TERM": "dumb", "TYPER_STANDARD_TRACEBACK": "1", "_TYPER_STANDARD_TRACEBACK": "1"}
+
+
+def install_args(requirements, cutoff, package_cutoffs=None):
+    args = ["pip", "install", "--python", "env", "--exclude-newer", cutoff]
+    for name, date in (package_cutoffs or {}).items():
+        args += ["--exclude-newer-package", f"{name}={date}"]
+    return args + ["--", *requirements]
+
+
+def text(result):
+    out = ((result.stdout or b"") + (result.stderr or b"")).decode("utf-8", "replace")
+    return re.sub(r"\x1b\[[0-9;]*m", "", out)
+
+
+def run(python, requirements, cutoff, script=None, package_cutoffs=None, optional=()):
+    """Install packages as they stood at `cutoff`, switch the network off, then run the script.
+
+    status: "install_failed" | "timeout" | "ran". Only "ran" can count as evidence.
+    `optional` requirements are dropped, one by one, if the full set cannot be installed together.
+    """
+    started = time.time()
+    record = {"python": python, "requirements": list(requirements), "cutoff": cutoff,
+              "package_cutoffs": package_cutoffs or {}, "status": "install_failed",
+              "exit_code": None, "log": "", "packages": {}}
+    policy = NetworkPolicy.custom({host: () for host in INSTALL_HOSTS})
+    with sandbox.create_sandbox(execution_time_limit=240, persistent=False, network_policy=policy) as box:
+        def cmd(*args, seconds=RUN_SECONDS, env=None):
+            return box.run_command(args[0], list(args[1:]), capture_output=True, kill_after=seconds, env=env)
+
+        def install(wanted, *extra):
+            args = install_args(wanted, cutoff, package_cutoffs)
+            return cmd("uv", *args[:2], *extra, *args[2:], seconds=90)
+
+        result = cmd("uv", "venv", "--seed", "--exclude-newer", cutoff, "--python", python, "env", seconds=90)
+        if result.returncode == 0:
+            result = install(requirements, "--only-binary", ":all:")
+            if result.returncode != 0:
+                # Some old packages have no prebuilt files. Building them runs their code, but only in here.
+                result = install(requirements)
+            if result.returncode != 0 and optional:
+                kept = [r for r in requirements if r not in optional]
+                for extra in optional:
+                    if install([*kept, extra], "--dry-run").returncode == 0:
+                        kept.append(extra)
+                record["requirements"] = kept
+                result = install(kept)
+        if result.returncode != 0:
+            record["log"] = text(result)[-LOG_CHARS:]
+            record["seconds"] = round(time.time() - started, 1)
+            return record
+        frozen = cmd("uv", "pip", "freeze", "--python", "env").stdout.decode()
+        installed = dict(line.split("==", 1) for line in frozen.split() if "==" in line)
+        # Every new environment has these two, so they say nothing about the bug.
+        record["packages"] = {n: v for n, v in installed.items() if n not in ("pip", "wheel")}
+        record["status"] = "ran"
+        if script is not None:
+            box.fs.write_text("repro.py", script)
+            box.update(network_policy=NetworkPolicy.deny_all())
+            t = time.time()
+            result = cmd("env/bin/python", "-I", "repro.py", env=SCRIPT_ENV)
+            record["exit_code"] = result.returncode
+            record["log"] = text(result)[-LOG_CHARS:]
+            if time.time() - t >= RUN_SECONDS - 1:
+                record["status"] = "timeout"
+    record["seconds"] = round(time.time() - started, 1)
+    return record

@@ -1,0 +1,6 @@
+fastapi==0.170.6
+httpx==0.29.0
+packaging==26.4
+python-dotenv
+vercel-cache==0.9.1
+vercel-sandbox==1.5.1

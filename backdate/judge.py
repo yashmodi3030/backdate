@@ -1,0 +1,114 @@
+"""Decides verdicts from saved runs. No model is involved anywhere in this file."""
+import ast
+import re
+
+UPSTREAM = "Caused by upstream release"
+NOT_UPSTREAM = "Reproduced, not caused by the releases tested"
+NOT_REPRODUCED = "Not reproduced here"
+NEED_DETAIL = "Need one detail"
+INCONCLUSIVE = "Inconclusive"
+
+ERROR_LINE = re.compile(r"^([A-Za-z_][\w.]*)(?:: ?(.*))?$")
+
+
+def last_error(log):
+    """(type, message) of the exception that ended the script, or None."""
+    if "Traceback (most recent call last)" not in log:
+        return None
+    lines = log[log.rindex("Traceback (most recent call last)"):].splitlines()[1:]
+    for i, line in enumerate(lines):
+        match = ERROR_LINE.match(line)
+        if match:
+            return match[1].rsplit(".", 1)[-1], "\n".join([match[2] or "", *lines[i + 1:]]).strip()
+    return None
+
+
+def normalise(message):
+    message = re.sub(r"0x[0-9a-fA-F]+", "<address>", message)
+    message = re.sub(r"(?:[A-Za-z]:\\|/)[^\s'\"()]+", "<path>", message)
+    message = re.sub(r"\b[\w.]+\.(\w+\(\))", r"\1", message)  # Client.__init__() was __init__() before Python 3.10
+    message = re.sub(r"[`'\"‘’“”]", "'", message)
+    return re.sub(r"\s+", " ", message).strip().lower()
+
+
+def outcome(run, facts, package):
+    """What one run showed: "run_failed", "matches", "passes" or "other_error"."""
+    if run["status"] != "ran":
+        return "run_failed"
+    log = run["log"]
+    if facts.get("error_type") or facts.get("error_message"):
+        error = last_error(log) if run["exit_code"] else None
+        if error:
+            kind, message = error
+            want_kind = (facts.get("error_type") or {}).get("value")
+            want = normalise((facts.get("error_message") or {}).get("value") or "")
+            got = normalise(message)
+            # The error must come out of an installed package, not only out of our own script.
+            ours = "site-packages" not in log and package.replace("-", "_") not in message.lower()
+            same_kind = not want_kind or want_kind.rsplit(".", 1)[-1] == kind
+            same_text = want == got or (len(want) >= 8 and want in got) or (len(got) >= 20 and got in want)
+            if same_kind and (same_text or not want) and not ours:
+                return "matches"
+            return "other_error"
+    elif facts.get("wrong_output") and run["exit_code"] == 0:
+        wrong = facts["wrong_output"]["value"].strip().strip("'\"")
+        if any(line.strip().strip("'\"") == wrong for line in log.splitlines()):
+            return "matches"
+    return "passes" if run["exit_code"] == 0 else "other_error"
+
+
+def script_problem(script, facts):
+    """Why a script cannot be trusted as a test, or None."""
+    try:
+        tree = ast.parse(script)
+    except (SyntaxError, ValueError) as e:
+        return f"it is not valid Python: {e}"
+    if not tree.body:
+        return "it is empty"
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Raise):
+            return "it raises an error itself"
+        if isinstance(node, ast.ExceptHandler):
+            names = {n.id for n in ast.walk(node.type) if isinstance(n, ast.Name)} if node.type else {"Exception"}
+            if names & {"Exception", "BaseException"}:
+                return "it hides errors with a broad except"
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
+            printed = [a.value for a in node.args if isinstance(a, ast.Constant)]
+            wrong = (facts.get("wrong_output") or {}).get("value", "").strip().strip("'\"")
+            if wrong and any(str(p).strip().strip("'\"") == wrong for p in printed):
+                return "it prints the wrong output as fixed text"
+    return None
+
+
+def pair(suspect):
+    """What the before and after runs of one suspect say."""
+    new, old = suspect["outcomes"]["A"], suspect["outcomes"]["B"]
+    if new == "matches" and old == "passes":
+        return "cause"
+    if new == "matches" and old == "matches":
+        return "not_cause"
+    return "unclear"
+
+
+def verdict(missing, reproduced, suspects, rollback=None):
+    if missing:
+        return NEED_DETAIL, f"The report does not include {missing[0]}."
+    if not reproduced:
+        return NOT_REPRODUCED, "No script gave the reported error in the environment we built. That does not make the report wrong."
+    results = [pair(s) for s in suspects]
+    if results.count("cause") == 1:
+        s = suspects[results.index("cause")]
+        return UPSTREAM, (f"The same script fails with {s['package']} {s['new']} and passes with {s['package']} {s['old']}.")
+    if results.count("cause") > 1:
+        return INCONCLUSIVE, "Changing any one of several releases makes the error go away, so we cannot name one."
+    if "unclear" in results:
+        return INCONCLUSIVE, "At least one check could not be completed cleanly, so we do not name a cause."
+    if rollback and rollback["outcome"] == "no_dependencies":
+        return NOT_UPSTREAM, "The error is real, and this package installs no other packages that could have caused it."
+    if rollback and rollback["outcome"] == "matches":
+        return NOT_UPSTREAM, (f"The error also appears with every dependency as it was on {rollback['date']}, when the reported "
+                              "version came out. Anything released before that date is not ruled out.")
+    if rollback and rollback["outcome"] == "passes":
+        return INCONCLUSIVE, (f"The error goes away with dependencies as they were on {rollback['date']}, so something released "
+                              "since then matters, but we could not name it.")
+    return INCONCLUSIVE, "The error is real, but the checks on upstream releases could not be completed."
