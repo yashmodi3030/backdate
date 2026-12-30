@@ -1,0 +1,422 @@
+{
+ "summary": {
+  "provider": "OpenRouter",
+  "model": "z-ai/glm-5.4",
+  "step": "script",
+  "date": "2026-12-30 19:06",
+  "solved": 15,
+  "of": 16,
+  "reproduced": 15,
+  "same_when_repeated": 7,
+  "cost": 0.0364,
+  "cost_per_solved": 0.0024,
+  "calls": 19,
+  "p50_seconds": 1.2,
+  "p95_seconds": 3.7,
+  "facts_dropped_for_bad_quotes": 0,
+  "errors": 0
+ },
+ "rows": [
+  {
+   "case": "U1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.0,
+     "tokens_in": 2007,
+     "tokens_out": 21,
+     "cost": 0.0024924
+    }
+   ]
+  },
+  {
+   "case": "U1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 0.7,
+     "tokens_in": 2007,
+     "tokens_out": 40,
+     "cost": 0.0029858
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.1,
+     "tokens_in": 831,
+     "tokens_out": 26,
+     "cost": 0.00109336
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.2,
+     "tokens_in": 831,
+     "tokens_out": 27,
+     "cost": 0.0014646
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.5,
+     "tokens_in": 1441,
+     "tokens_out": 29,
+     "cost": 0.002145
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.0,
+     "tokens_in": 1441,
+     "tokens_out": 29,
+     "cost": 0.002145
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "it failed in a different way",
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 2.3,
+     "tokens_in": 1843,
+     "tokens_out": 83,
+     "cost": 0.0025436
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.6,
+     "tokens_in": 2259,
+     "tokens_out": 70,
+     "cost": 0.00277648
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "script",
+   "reproduced": false,
+   "solved": false,
+   "error": null,
+   "attempts": [
+    "the script finished without the reported problem",
+    "the script finished without the reported problem",
+    "rejected before running, because it raises an error itself"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 0.9,
+     "tokens_in": 1843,
+     "tokens_out": 10,
+     "cost": 0.00200072
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.9,
+     "tokens_in": 1880,
+     "tokens_out": 399,
+     "cost": 0.0043876
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.4,
+     "tokens_in": 1919,
+     "tokens_out": 79,
+     "cost": 0.0026188
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.8,
+     "tokens_in": 866,
+     "tokens_out": 27,
+     "cost": 0.000306176
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 0.9,
+     "tokens_in": 866,
+     "tokens_out": 27,
+     "cost": 0.00113152
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 2.3,
+     "tokens_in": 1121,
+     "tokens_out": 37,
+     "cost": 0.00157085
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 3.7,
+     "tokens_in": 1121,
+     "tokens_out": 37,
+     "cost": 0.0017322
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.2,
+     "tokens_in": 1036,
+     "tokens_out": 67,
+     "cost": 0.00145335488
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.0,
+     "tokens_in": 1036,
+     "tokens_out": 67,
+     "cost": 0.0017452
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.1,
+     "tokens_in": 667,
+     "tokens_out": 26,
+     "cost": 0.0011972
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "z-ai/glm-5.4",
+     "seconds": 1.0,
+     "tokens_in": 667,
+     "tokens_out": 26,
+     "cost": 0.000642906
+    }
+   ]
+  }
+ ]
+}

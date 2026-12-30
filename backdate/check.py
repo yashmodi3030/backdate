@@ -24,6 +24,9 @@ def roll_back(state, exact, base, run):
     return {"outcome": judge.outcome(result, state["facts"], state["package"]), "date": day[:10], "run": result}
 
 
+REPAIRS = 2
+
+
 def run_all(state, exact, base, run):
     """Every before and after run, side by side. Returns (suspects, rollback)."""
     suspects = [dict(s, runs={}, outcomes={}) for s in state.get("suspects", [])]
@@ -45,11 +48,11 @@ def run_all(state, exact, base, run):
     return suspects, rolled.result()
 
 
-def broken_script_log(suspects):
-    """The log of a healthy install where the script failed for a reason of its own, or None."""
+def broken_script_logs(suspects):
+    """(log with the reported error, log of a healthy install where the script failed for a reason of its own), or None."""
     if any(judge.pair(s) == "cause" for s in suspects):
         return None
-    return next((s["runs"]["B"]["log"] for s in suspects
+    return next(((s["runs"]["A"]["log"], s["runs"]["B"]["log"]) for s in suspects
                  if s["outcomes"]["A"] == "matches" and s["outcomes"]["B"] == "other_error"), None)
 
 
@@ -60,9 +63,11 @@ def check(state, usage, model=None, run=runner.run):
         # The version under test stays what it was in the first run, whatever the report's range allowed.
         exact = [f"{state['package']}=={base['packages'][state['package']]}", *state["requirements"][1:]]
         suspects, rollback = run_all(state, exact, base, run)
-        log = broken_script_log(suspects)
-        better = script.repair(state, log, usage, model) if log else None
-        if better:
+        for _ in range(REPAIRS):
+            logs = broken_script_logs(suspects)
+            better = script.repair(state, *logs, usage, model) if logs else None
+            if not better:
+                break
             # A new script proves nothing about the old runs, so every run is done again.
             repaired, state = True, dict(state, script=better)
             suspects, rollback = run_all(state, exact, base, run)

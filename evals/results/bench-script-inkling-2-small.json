@@ -1,0 +1,417 @@
+{
+ "summary": {
+  "provider": "OpenRouter",
+  "model": "thinkingmachines/inkling-2-small",
+  "step": "script",
+  "date": "2026-12-30 19:06",
+  "solved": 16,
+  "of": 16,
+  "reproduced": 16,
+  "same_when_repeated": 8,
+  "cost": 0.01,
+  "cost_per_solved": 0.0006,
+  "calls": 18,
+  "p50_seconds": 1.3,
+  "p95_seconds": 2.2,
+  "facts_dropped_for_bad_quotes": 0,
+  "errors": 0
+ },
+ "rows": [
+  {
+   "case": "U1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.0,
+     "tokens_in": 2585,
+     "tokens_out": 89,
+     "cost": 0.0001733
+    }
+   ]
+  },
+  {
+   "case": "U1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.0,
+     "tokens_in": 2585,
+     "tokens_out": 89,
+     "cost": 0.0008645
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.4,
+     "tokens_in": 965,
+     "tokens_out": 55,
+     "cost": 0.0003445
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.3,
+     "tokens_in": 965,
+     "tokens_out": 75,
+     "cost": 0.00012258
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.4,
+     "tokens_in": 1814,
+     "tokens_out": 80,
+     "cost": 0.0006242
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.1,
+     "tokens_in": 1814,
+     "tokens_out": 81,
+     "cost": 0.0001645536
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "the script finished without the reported problem",
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 2.2,
+     "tokens_in": 2462,
+     "tokens_out": 404,
+     "cost": 0.0011426
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.4,
+     "tokens_in": 3025,
+     "tokens_out": 438,
+     "cost": 0.0013455
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "the script finished without the reported problem",
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.2,
+     "tokens_in": 2465,
+     "tokens_out": 200,
+     "cost": 0.00093842
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.5,
+     "tokens_in": 3019,
+     "tokens_out": 385,
+     "cost": 0.0012907
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.3,
+     "tokens_in": 1024,
+     "tokens_out": 132,
+     "cost": 0.0004392
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.1,
+     "tokens_in": 1024,
+     "tokens_out": 143,
+     "cost": 0.00038108
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 0.9,
+     "tokens_in": 1263,
+     "tokens_out": 169,
+     "cost": 0.00048646
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 0.8,
+     "tokens_in": 1263,
+     "tokens_out": 92,
+     "cost": 0.00019442
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.8,
+     "tokens_in": 1243,
+     "tokens_out": 188,
+     "cost": 0.00049178
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.3,
+     "tokens_in": 1243,
+     "tokens_out": 180,
+     "cost": 0.0005529
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 1.9,
+     "tokens_in": 782,
+     "tokens_out": 143,
+     "cost": 0.0003776
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "thinkingmachines/inkling-2-small",
+     "seconds": 0.9,
+     "tokens_in": 782,
+     "tokens_out": 71,
+     "cost": 9.7472e-05
+    }
+   ]
+  }
+ ]
+}

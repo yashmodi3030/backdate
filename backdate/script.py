@@ -12,7 +12,7 @@ d = m.distribution({package!r})
 for e in d.entry_points:
     if e.group == "console_scripts":
         print("command:", e.name, "=", e.value)
-files = [f for f in d.files or [] if str(f).endswith(".py") and "test" not in str(f)]
+files = sorted((f for f in d.files or [] if str(f).endswith(".py")), key=lambda f: "test" in str(f))
 print("files:", " ".join(map(str, files[:60])))
 left = 4000
 for f in files:
@@ -42,6 +42,7 @@ Rules:
 - Create any input file the script needs in the current folder.
 - For a command line tool, set `sys.argv` and call its entry point in the same process, so the traceback is visible.
 - On a healthy install without the bug the script must end with exit code 0, so give it everything it needs: valid input, set variables, existing files.
+- Use the least code that reaches the problem. If the error comes from importing the package or starting its command, importing it or running the command with `--help` is enough.
 - Do not check versions and do not explain the bug.
 
 Reply with the script in one ```python block and nothing else."""
@@ -49,8 +50,9 @@ Reply with the script in one ```python block and nothing else."""
 
 REPAIR = """
 
-This script gave the reported error, as it should. But on a healthy install, where that error is gone, it then failed for another reason, shown in the log.
-Fix only that mistake, so that it finishes with exit code 0 on a healthy install. Keep everything that leads to the reported error unchanged."""
+This script gave the reported error, as it should. But on a healthy install, where that error is gone, it then failed for another reason.
+Rewrite it so that it still reaches the reported error the same way, but finishes with exit code 0 on a healthy install.
+Read the traceback of the reported error from the top: it shows the least code needed to reach it. If the error comes while something is being imported or a command is starting up, only do that import, or run the command with `--help`, and drop the rest. Otherwise correct the mistake."""
 
 
 def code_in(reply):
@@ -65,9 +67,9 @@ def task(state):
             + llm.data("bug report", f"{state['issue']['title']}\n{state['issue']['body'][:BODY_CHARS]}"))
 
 
-def repair(state, healthy_log, usage, model=None):
+def repair(state, reported_log, healthy_log, usage, model=None):
     """A corrected script, or None if the new one cannot be trusted."""
-    user = f"{task(state)}{REPAIR}\n```python\n{state['script']}\n```\n{llm.data('sandbox log', healthy_log[-3000:])}"
+    user = f"{task(state)}{REPAIR}\n```python\n{state['script']}\n```\n{llm.data('log with the reported error', reported_log[-3000:])}\n{llm.data('log on a healthy install', healthy_log[-3000:])}"
     code = code_in(llm.chat("script", SYSTEM, user, usage, model))
     return None if judge.script_problem(code, state["facts"]) else code
 

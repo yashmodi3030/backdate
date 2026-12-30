@@ -1,0 +1,427 @@
+{
+ "summary": {
+  "provider": "OpenRouter",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "step": "script",
+  "date": "2026-12-30 19:06",
+  "solved": 14,
+  "of": 16,
+  "reproduced": 14,
+  "same_when_repeated": 8,
+  "cost": 0.0229,
+  "cost_per_solved": 0.0016,
+  "calls": 20,
+  "p50_seconds": 4.3,
+  "p95_seconds": 77.7,
+  "facts_dropped_for_bad_quotes": 0,
+  "errors": 0
+ },
+ "rows": [
+  {
+   "case": "U1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 4.4,
+     "tokens_in": 2197,
+     "tokens_out": 697,
+     "cost": 0.000710886
+    }
+   ]
+  },
+  {
+   "case": "U1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 2.6,
+     "tokens_in": 2197,
+     "tokens_out": 345,
+     "cost": 0.00022842
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 2.3,
+     "tokens_in": 896,
+     "tokens_out": 338,
+     "cost": 8.1268e-05
+    }
+   ]
+  },
+  {
+   "case": "U2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 3.4,
+     "tokens_in": 896,
+     "tokens_out": 462,
+     "cost": 0.00022722
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 1.9,
+     "tokens_in": 1623,
+     "tokens_out": 237,
+     "cost": 0.000351487
+    }
+   ]
+  },
+  {
+   "case": "U5",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "outcomes": {
+    "A": "matches",
+    "B": "passes"
+   },
+   "repaired": false,
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 4.3,
+     "tokens_in": 1623,
+     "tokens_out": 643,
+     "cost": 0.000366995
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "script",
+   "reproduced": false,
+   "solved": false,
+   "error": null,
+   "attempts": [
+    "it failed in a different way",
+    "it failed in a different way",
+    "rejected before running, because it is empty"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 30.2,
+     "tokens_in": 2168,
+     "tokens_out": 8224,
+     "cost": 0.00230716
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 25.9,
+     "tokens_in": 2554,
+     "tokens_out": 6482,
+     "cost": 0.001597314
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 77.7,
+     "tokens_in": 2871,
+     "tokens_out": 16000,
+     "cost": 0.00735581
+    }
+   ]
+  },
+  {
+   "case": "U8",
+   "step": "script",
+   "reproduced": false,
+   "solved": false,
+   "error": null,
+   "attempts": [
+    "it failed in a different way",
+    "it failed in a different way",
+    "rejected before running, because it is empty"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 11.1,
+     "tokens_in": 2168,
+     "tokens_out": 2108,
+     "cost": 0.000795
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 30.2,
+     "tokens_in": 2563,
+     "tokens_out": 6605,
+     "cost": 0.00210965
+    },
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 44.2,
+     "tokens_in": 2865,
+     "tokens_out": 16000,
+     "cost": 0.004066775
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 1.7,
+     "tokens_in": 908,
+     "tokens_out": 288,
+     "cost": 0.000188868
+    }
+   ]
+  },
+  {
+   "case": "O1",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 2.2,
+     "tokens_in": 908,
+     "tokens_out": 324,
+     "cost": 0.00011746
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 1.9,
+     "tokens_in": 1125,
+     "tokens_out": 232,
+     "cost": 0.000233927
+    }
+   ]
+  },
+  {
+   "case": "O3",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 1.8,
+     "tokens_in": 1125,
+     "tokens_out": 247,
+     "cost": 0.000106435
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 3.9,
+     "tokens_in": 1072,
+     "tokens_out": 403,
+     "cost": 0.00016378
+    }
+   ]
+  },
+  {
+   "case": "P2",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 1.8,
+     "tokens_in": 1072,
+     "tokens_out": 293,
+     "cost": 0.0003366
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 7.9,
+     "tokens_in": 716,
+     "tokens_out": 1550,
+     "cost": 0.000995904
+    }
+   ]
+  },
+  {
+   "case": "P4",
+   "step": "script",
+   "reproduced": true,
+   "solved": true,
+   "error": null,
+   "attempts": [
+    "same error as reported"
+   ],
+   "usage": [
+    {
+     "step": "script",
+     "provider": "OpenRouter",
+     "model": "deepseek/deepseek-v4.1-flash-1017",
+     "seconds": 10.1,
+     "tokens_in": 716,
+     "tokens_out": 1650,
+     "cost": 0.000518768
+    }
+   ]
+  }
+ ]
+}

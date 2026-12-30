@@ -163,7 +163,7 @@ def test_only_the_suspect_changes_between_runs():
 
 def test_a_repaired_script_reruns_everything(monkeypatch):
     monkeypatch.setattr("backdate.pypi.releases", lambda name: {})
-    monkeypatch.setattr("backdate.script.repair", lambda state, log, usage, model: "fixed")
+    monkeypatch.setattr("backdate.script.repair", lambda state, reported, healthy, usage, model: "fixed")
     calls = []
 
     def fake(python, requirements, cutoff, script, optional=()):
