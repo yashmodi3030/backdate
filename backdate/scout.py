@@ -86,6 +86,29 @@ def confirm(suspect, state, installed, pages):
             "reason": suspect.reason, "url": page["url"], "title": page["title"], "quote": squash(suspect.quote)}, None
 
 
+class Note(BaseModel):
+    url: str = ""
+    quote: str = ""
+
+
+EXPLAIN = """Runs have shown that one release of a package brings an error. You get the error and web search results.
+Find the sentence in the results that announces the change behind it, in that package's own release notes, documentation or issues.
+Copy it character for character into `quote`, with its page in `url`. If no result says it, leave both empty."""
+
+
+def explain(suspect, state, usage, model=None):
+    """{url, title, quote} from a page that explains an already proven release, or {} if none does."""
+    kind, message = last_error(state["attempts"][-1]["run"]["log"]) or ("", "")
+    pages = search(squash(f"{suspect['package']} {suspect['new']} changelog {re.sub(r'/[^ ]+', '', message)[:150]}"), state["issue"]["repo"])
+    found = "\n\n".join(f"URL: {p['url']}\nTitle: {p['title']}\n{p['text']}" for p in pages)
+    note = llm.ask("scout", EXPLAIN, f"Release: {suspect['package']} {suspect['new']}\n{llm.data('error', f'{kind}: {message[:500]}')}\n"
+                   f"{llm.data('search results', found)}", Note, usage, model)
+    page = next((p for p in pages if p["url"] == note.url), None)
+    if not page or len(words(note.quote)) < 12 or words(note.quote) not in words(page["text"]):
+        return {}
+    return {"url": page["url"], "title": page["title"], "quote": squash(note.quote)}
+
+
 def find(state, usage, model=None):
     issue, run = state["issue"], state["attempts"][-1]["run"]
     installed = {canonicalize_name(n): v for n, v in run["packages"].items()}

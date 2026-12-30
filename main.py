@@ -4,24 +4,31 @@ import hmac
 import json
 import logging
 import os
+import queue
+import threading
+import uuid
 from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 load_dotenv(".env")
 load_dotenv(".env.local")
 
-from backdate import check, limits, llm, read, scout, script  # noqa: E402  (they need the environment)
+from vercel.sandbox.sync import SandboxApiError  # noqa: E402
+
+from backdate import check, hunt, judge, limits, llm, read, reply, runner, scout, script  # noqa: E402  (they need the environment)
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 log = logging.getLogger("backdate")
 
 
+
 class Start(BaseModel):
     url: str
+    known: read.Known | None = None
 
 
 class Signed(BaseModel):
@@ -53,21 +60,23 @@ def spend(request):
     limits.spend(request.headers.get("x-vercel-forwarded-for") or (request.client.host if request.client else "unknown"))
 
 
+def explain(error):
+    """(message for the visitor, status code)"""
+    if isinstance(error, read.UserError):
+        return str(error), 400
+    log.error("%s: %s", type(error).__name__, error, exc_info=error)
+    if isinstance(error, llm.ModelError):
+        return "The model did not give a usable answer. Try again.", 502
+    if isinstance(error, SandboxApiError):
+        return "The sandbox service is busy or has reached its limit. Try again in a minute, or open a saved example.", 503
+    return "Something failed on our side. Try again.", 500
+
+
 @app.exception_handler(read.UserError)
-def user_error(_, error):
-    return JSONResponse({"error": str(error)}, 400)
-
-
-@app.exception_handler(llm.ModelError)
-def model_error(_, error):
-    log.error("model error: %s", error)
-    return JSONResponse({"error": "The model did not give a usable answer. Try this step again."}, 502)
-
-
 @app.exception_handler(Exception)
 def any_error(_, error):
-    log.error("unexpected error: %s", type(error).__name__, exc_info=error)
-    return JSONResponse({"error": "Something failed on our side. Try this step again."}, 500)
+    message, status = explain(error)
+    return JSONResponse({"error": message}, status)
 
 
 @app.get("/")
@@ -75,12 +84,48 @@ def page():
     return FileResponse(Path(__file__).parent / "backdate" / "page.html")
 
 
+class Watcher:
+    """Turns a step into a stream of lines: one per sandbox run as it starts and ends, then the sealed state."""
+
+    def __init__(self, state):
+        self.state, self.lines = state, queue.Queue()
+
+    def run(self, *args, label="", **kwargs):
+        number = uuid.uuid4().hex[:8]
+        self.lines.put({"run": number, "label": label})
+        result = runner.run(*args, **kwargs)
+        ended = "done"
+        if result["exit_code"] is not None and label != script.LOOKING:
+            ended = judge.outcome(result, self.state["facts"], self.state.get("modules") or [])
+        elif result["status"] != "ran":
+            ended = "run_failed"
+        self.lines.put({"run": number, "ended": ended, "seconds": result["seconds"]})
+        return result
+
+    def work(self, step):
+        try:
+            step(self)
+            self.lines.put(seal(self.state))
+        except Exception as error:  # the answer has already started, so an error has to travel inside it
+            self.lines.put({"error": explain(error)[0]})
+        self.lines.put(None)
+
+    def stream(self, step):
+        threading.Thread(target=self.work, args=(step,), daemon=True).start()
+        while (line := self.lines.get()) is not None:
+            yield json.dumps(line) + "\n"
+
+
+def watched(state, step):
+    return StreamingResponse(Watcher(state).stream(step), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
+
+
 @app.post("/api/read")
 def step_read(start: Start, request: Request):
     issue = read.fetch(start.url)
     spend(request)
     state = {"issue": issue, "usage": []}
-    state.update(read.read(issue, state["usage"]))
+    state.update(read.read(issue, state["usage"], known=start.known))
     state["next"] = "check" if state["missing"] else "script"
     return seal(state)
 
@@ -89,9 +134,11 @@ def step_read(start: Start, request: Request):
 def step_script(signed: Signed, request: Request):
     state = opened(signed, "script")
     spend(request)
-    state.update(script.write(state, state["usage"]))
-    state["next"] = "scout" if state["reproduced"] else "check"
-    return seal(state)
+
+    def step(watcher):
+        state.update(script.write(state, state["usage"], run=watcher.run))
+        state["next"] = "scout" if state["reproduced"] else "check"
+    return watched(state, step)
 
 
 @app.post("/api/scout")
@@ -107,6 +154,21 @@ def step_scout(signed: Signed, request: Request):
 def step_check(signed: Signed, request: Request):
     state = opened(signed, "check")
     spend(request)
-    state.update(check.check(state, state["usage"]))
-    state["next"] = "done"
-    return seal(state)
+
+    def step(watcher):
+        state.update(check.check(state, state["usage"], run=watcher.run))
+        state["next"] = "hunt" if check.worth_hunting(state) else "done"
+        state["reply"] = reply.draft(state)
+    return watched(state, step)
+
+
+@app.post("/api/hunt")
+def step_hunt(signed: Signed, request: Request):
+    state = opened(signed, "hunt")
+    spend(request)
+
+    def step(watcher):
+        state.update(hunt.hunt(state, state["usage"], run=watcher.run))
+        state["next"] = "done"
+        state["reply"] = reply.draft(state)
+    return watched(state, step)

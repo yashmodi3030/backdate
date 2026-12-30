@@ -42,14 +42,15 @@ def install_args(requirements, cutoff, package_cutoffs=None):
 
 def text(result):
     out = ((result.stdout or b"") + (result.stderr or b"")).decode("utf-8", "replace")
-    return re.sub(r"\x1b\[[0-9;]*m", "", out)
+    return re.sub(r"\n[\s\n]*\n\n", "\n\n", re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", out))
 
 
-def run(python, requirements, cutoff, script=None, package_cutoffs=None, optional=()):
+def run(python, requirements, cutoff, script=None, package_cutoffs=None, optional=(), label="", log_chars=LOG_CHARS):
     """Install packages as they stood at `cutoff`, switch the network off, then run the script.
 
     status: "install_failed" | "timeout" | "ran". Only "ran" can count as evidence.
     `optional` requirements are dropped, one by one, if the full set cannot be installed together.
+    `label` is only for whoever is watching.
     """
     started = time.time()
     record = {"python": python, "requirements": list(requirements), "cutoff": cutoff,
@@ -92,7 +93,7 @@ def run(python, requirements, cutoff, script=None, package_cutoffs=None, optiona
             t = time.time()
             result = cmd("env/bin/python", "-I", "repro.py", env=SCRIPT_ENV)
             record["exit_code"] = result.returncode
-            record["log"] = text(result)[-LOG_CHARS:]
+            record["log"] = text(result)[-log_chars:]
             if time.time() - t >= RUN_SECONDS - 1:
                 record["status"] = "timeout"
     record["seconds"] = round(time.time() - started, 1)

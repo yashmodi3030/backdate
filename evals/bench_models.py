@@ -17,7 +17,7 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(HERE.parent / ".env")
 load_dotenv(HERE.parent / ".env.local")
-from backdate import check, judge, read, runner, script  # noqa: E402
+from backdate import check, judge, pypi, read, runner, script  # noqa: E402
 
 CASES = {k: v for k, v in json.loads((HERE / "cases.json").read_text()).items() if v["use"] == "choose models"}
 REPEATS = 2
@@ -55,7 +55,7 @@ def write_one(name, model):
         row["attempts"] = [a["why"] for a in state["attempts"]]
         if state["reproduced"] and CASES[name]["cause"]:
             package, old, new = CASES[name]["cause"]
-            state["suspects"] = [{"package": package, "old": old, "new": new}]
+            state["suspects"] = [{"package": package, "old": old, "new": new, "released": pypi.releases(package)[new]}]
             done = check.check(state, usage, model, limited)
             row["solved"], row["outcomes"] = done["verdict"] == judge.UPSTREAM, done["suspects"][0]["outcomes"]
             row["repaired"] = done["repaired"]

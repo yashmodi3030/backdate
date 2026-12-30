@@ -1,0 +1,134 @@
+"""Run Backdate on labelled real issues. Usage: python evals/run.py SET [VARIANT ...] [--only ID,ID] [--save NAME]
+
+SET is a value of "use" in evals/cases.json. Variants:
+  full       everything
+  no-tavily  no web search: suspects can only come from the date search
+  baseline   the same model, given only the report text, asked for a verdict
+Writes evals/results/SET-VARIANT.json, and the complete runs to evals/runs/ (kept out of git, they hold full issue texts).
+"""
+import json
+import os
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(HERE.parent / ".env")
+load_dotenv(HERE.parent / ".env.local")
+from pydantic import BaseModel  # noqa: E402
+
+from backdate import check, hunt, judge, llm, read, runner, scout, script  # noqa: E402
+
+CASES = json.loads((HERE / "cases.json").read_text())
+SANDBOXES = threading.Semaphore(9)  # the free plan allows 10 at once
+NAMES = {judge.UPSTREAM: "upstream", judge.NOT_UPSTREAM: "not_upstream", judge.NOT_REPRODUCED: "not_reproduced",
+         judge.NEED_DETAIL: "need_detail", judge.INCONCLUSIVE: "inconclusive"}
+
+
+class Guess(BaseModel):
+    verdict: str
+    package: str | None = None
+    version: str | None = None
+
+
+BASELINE = """You read a bug report about a Python package and decide what caused it.
+verdict: "upstream" if a new release of a dependency caused it, "not_upstream" if it is a bug or a mistake elsewhere, "unknown" if you cannot tell.
+If upstream, give the PyPI name of the dependency and the first release that causes the problem."""
+
+
+def issue(name):
+    """The report, fetched once and kept out of git."""
+    path = HERE / "issues" / f"{name}.json"
+    if not path.exists():
+        path.parent.mkdir(exist_ok=True)
+        repo, number = CASES[name]["issue"].split("#")
+        path.write_text(json.dumps(read.fetch(f"https://github.com/{repo}/issues/{number}")))
+    return json.loads(path.read_text())
+
+
+def pipeline(name, variant, usage, count):
+    def run(*args, **kwargs):
+        count.append(1)
+        with SANDBOXES:
+            return runner.run(*args, **kwargs)
+
+    state = {"issue": issue(name), "usage": usage}
+    state.update(read.read(state["issue"], usage))
+    if not state["missing"]:
+        state.update(script.write(state, usage, run=run))
+        if state["reproduced"]:
+            state.update(scout.find(state, usage) if variant == "full" else {"suspects": [], "rejected": [], "searches": [], "pages": []})
+    state.update(check.check(state, usage, run=run))
+    if check.worth_hunting(state):
+        state.update(hunt.hunt(state, usage, run=run))
+    return state
+
+
+def one(name, variant):
+    case, usage, count, started = CASES[name], [], [], time.time()
+    row = {"case": name, "issue": case["issue"], "label": case["label"], "truth": case["cause"], "said": "error", "cause": None, "error": None}
+    try:
+        if variant == "baseline":
+            text = issue(name)
+            guess = llm.ask("script", BASELINE, llm.data("bug report", f"{text['title']}\n{text['body'][:read.BODY_CHARS]}"), Guess, usage)
+            row["said"] = guess.verdict if guess.verdict in ("upstream", "not_upstream") else "unknown"
+            row["cause"] = [guess.package, guess.version] if row["said"] == "upstream" else None
+        else:
+            state = pipeline(name, variant, usage, count)
+            (HERE / "runs").mkdir(exist_ok=True)
+            (HERE / "runs" / f"{variant}-{name}.json").write_text(json.dumps(state))
+            row["said"], row["why"] = NAMES[state["verdict"]], state["why"]
+            found = next((s for s in state["suspects"] if judge.pair(s) == "cause"), None)
+            row["cause"] = [found["package"], found["new"]] if found and row["said"] == "upstream" else None
+            row["by_date"] = bool(state.get("hunt"))
+            row["today"] = (state.get("today") or {}).get("outcome")
+            row["quote"] = bool(found and found["quote"])
+    except Exception as e:  # one broken case must not lose the others
+        row["error"] = f"{type(e).__name__}: {e}"[:300]
+    row.update(seconds=round(time.time() - started), sandboxes=len(count), cost=round(sum(u["cost"] or 0 for u in usage), 5))
+    truth = case["cause"]
+    row["false_blame"] = row["said"] == "upstream" and (not truth or row["cause"][0] != truth[0])
+    row["right_package"] = bool(truth and row["cause"] and row["cause"][0] == truth[0])
+    row["right_release"] = bool(row["right_package"] and row["cause"][1] == truth[2])
+    # For a report nobody could settle, any answer that blames no release is right.
+    row["right"] = row["right_package"] if truth else row["said"] == "not_upstream" if case["label"] == "own_bug" else not row["false_blame"]
+    print(f"{variant:9} {name:4} {'OK  ' if row['right'] else 'MISS'} {case['label']:12} said {row['said']:15} {row['cause'] or ''} "
+          f"{row['seconds']}s {row['sandboxes']} sandboxes {row['error'] or row.get('why', '')[:110]}", flush=True)
+    return row
+
+
+def summarise(name, variant, rows):
+    upstream, other = [r for r in rows if r["truth"]], [r for r in rows if not r["truth"]]
+    blamed = [r for r in rows if r["said"] == "upstream"]
+    middle = lambda key: sorted(r[key] for r in rows)[len(rows) // 2]
+    return {"set": name, "variant": variant, "date": time.strftime("%Y-%m-%d %H:%M IST"), "provider": os.environ["LLM_PROVIDER"],
+            "models": sorted({os.environ["LLM_MODEL_FAST"], os.environ["LLM_MODEL_STRONG"]}), "issues": len(rows),
+            "upstream_issues": len(upstream), "named_right_package": sum(r["right_package"] for r in upstream),
+            "named_right_release": sum(r["right_release"] for r in upstream), "blamed_a_release": len(blamed),
+            "false_blame": sum(r["false_blame"] for r in rows), "other_issues": len(other),
+            "own_bugs": sum(r["label"] == "own_bug" for r in rows), "own_bugs_cleared": sum(r["right"] for r in rows if r["label"] == "own_bug"),
+            "errors": sum(bool(r["error"]) for r in rows), "middle_seconds": middle("seconds"), "middle_sandboxes": middle("sandboxes"),
+            "cost_per_issue": round(sum(r["cost"] for r in rows) / len(rows), 5)}
+
+
+def main(args):
+    options = {a: args[args.index(a) + 1] for a in ("--only", "--save") if a in args}
+    args = [a for a in args if a not in (*options, *options.values())]
+    chosen, variants = args[0], args[1:] or ["full"]
+    names = options["--only"].split(",") if "--only" in options else [n for n, c in CASES.items() if c["use"] == chosen]
+    for variant in variants:
+        with ThreadPoolExecutor(5) as pool:
+            rows = list(pool.map(lambda n: one(n, variant), names))
+        summary = summarise(chosen, variant, rows)
+        if "--only" not in options:
+            (HERE / "results" / f"{options.get('--save', chosen)}-{variant}.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=1))
+        print(json.dumps(summary), flush=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

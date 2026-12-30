@@ -24,8 +24,7 @@ def data(label, content):
 
 def chat(step, system, user, usage, model=None):
     """One model call. Appends what it cost to `usage` and returns the text."""
-    kind = "STRONG" if step == "script" else "FAST"
-    model = model or os.environ[f"LLM_MODEL_{kind}"]
+    model = model or os.environ["LLM_MODEL_STRONG" if step == "script" else "LLM_MODEL_FAST"]
     started = time.time()
     body = {"model": model, "temperature": 0, "max_tokens": 16000, "reasoning_effort": "low",
             "messages": [{"role": "system", "content": f"{system}\n\n{SAFETY}"}, {"role": "user", "content": user}]}

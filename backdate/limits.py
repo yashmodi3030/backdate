@@ -7,9 +7,9 @@ from vercel.cache import get_cache
 
 from .read import UserError
 
-# One issue is four steps.
-PER_VISITOR = int(os.environ.get("STEPS_PER_VISITOR", 40))
-PER_DAY = int(os.environ.get("STEPS_PER_DAY", 300))
+# One issue is four or five steps.
+PER_VISITOR = int(os.environ.get("STEPS_PER_VISITOR", 60))
+PER_DAY = int(os.environ.get("STEPS_PER_DAY", 500))
 
 
 def spend(visitor):

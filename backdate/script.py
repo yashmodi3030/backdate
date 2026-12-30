@@ -1,19 +1,25 @@
 """Step 2. Facts to a script that fails the way the reporter said, proven in a sandbox."""
+import json
+import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 from . import judge, llm, runner
 from .read import BODY_CHARS
 
-ATTEMPTS = 3
+ROUNDS = 3
+LOOKING = "Looking inside the package"
 
 # Runs in the sandbox before the first try, so the model does not have to guess names inside the package.
-LOOK = """import importlib.metadata as m, re
+# It also tries the simplest scripts there are: import the package, import the module from the report, show the command's help.
+LOOK = """import importlib.metadata as m, json, re, subprocess, sys
 d = m.distribution({package!r})
-for e in d.entry_points:
-    if e.group == "console_scripts":
-        print("command:", e.name, "=", e.value)
+commands = [e for e in d.entry_points if e.group == "console_scripts"]
+for e in commands:
+    print("command:", e.name, "=", e.value)
 files = sorted((f for f in d.files or [] if str(f).endswith(".py")), key=lambda f: "test" in str(f))
-print("modules:", " ".join(sorted({{str(f).split("/")[0].removesuffix(".py") for f in files}})))
+modules = sorted({{str(f).split("/")[0].removesuffix(".py") for f in files}})
+print("modules:", " ".join(modules))
 print("files:", " ".join(map(str, files[:60])))
 left = 4000
 for f in files:
@@ -23,15 +29,35 @@ for f in files:
             part = f"--- {{f}} line {{i + 1}}\\n" + "\\n".join(lines[max(0, i - 6):i + 3])
             print(part)
             left -= len(part)
+simple = []
+for path in {paths!r}:
+    if path in map(str, files):
+        simple.append("import " + path.removesuffix(".py").removesuffix("/__init__").replace("/", "."))
+simple += ["import " + x for x in modules if x.isidentifier() and x not in ("tests", "test", "docs", "examples", "setup")][:3]
+for e in commands[:2]:
+    top = e.attr.split(".")[0]
+    simple.append(f"import sys\\nfrom {{e.module}} import {{top}}\\n\\nsys.argv = [{{e.name!r}}, '--help']\\n{{e.attr}}()")
+tried = []
+for code in dict.fromkeys(simple):
+    try:
+        ended = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, timeout=12, stdin=subprocess.DEVNULL)
+        tried.append(dict(script=code + "\\n", exit_code=ended.returncode, log=(ended.stdout + ended.stderr).decode("utf-8", "replace")[-6000:]))
+    except subprocess.TimeoutExpired:
+        pass
+print({mark!r} + json.dumps(tried))
 """
+MARK = "simple scripts: "
 
 
 def look(state, run):
-    """A run that lists the package's commands, files and the lines that mention the reported names."""
+    """A run that lists the package's commands, files and the lines that mention the reported names, and tries simple scripts."""
     message = (state["facts"].get("error_message") or {}).get("value", "")
     words = [w for w in re.findall(r"['\"`]([\w.]{4,})['\"`]", message)][:4]
+    paths = [p.replace("\\", "/") for p in re.findall(r"site-packages[/\\]([\w./\\-]+\.py)", state["issue"]["body"])]
     return run(state["python"], state["requirements"], state["issue"]["created_at"],
-               LOOK.format(package=state["package"], words=words), optional=state["requirements"][1:])
+               LOOK.format(package=state["package"], words=words, paths=list(dict.fromkeys(paths))[-6:], mark=MARK),
+               optional=state["requirements"][1:], label=LOOKING, log_chars=60000)
+
 
 SYSTEM = """You write a short Python script that reproduces a reported bug, to be run as `python repro.py`.
 
@@ -78,33 +104,70 @@ def repair(state, reported_log, healthy_log, usage, model=None, refused=""):
     return None if judge.script_problem(code, state["facts"]) else code
 
 
+WHY = {"matches": "same error as reported", "passes": "the script finished without the reported problem",
+       "other_error": "it failed in a different way, or without going through the reported package",
+       "run_failed": "it could not be installed or ran too long"}
+
+
+def simplest(tried, facts, modules):
+    """The first simple script that already gives the reported error, or None. Wrong results need a real script."""
+    if not (facts.get("error_type") or facts.get("error_message")):
+        return None
+    return next((t["script"] for t in tried if judge.outcome({**t, "status": "ran"}, facts, modules, t["script"]) == "matches"), None)
+
+
 def write(state, usage, model=None, run=runner.run):
-    """Up to three tries. Each retry sees what the last one did in the sandbox."""
+    """Up to three rounds. In each, two models write a script side by side and see what every earlier one did."""
     issue, facts = state["issue"], state["facts"]
     seen = look(state, run)
     if seen["status"] == "install_failed":
         return {"reproduced": False, "script": None, "attempts": [
             {"script": "", "run": seen, "why": "the environment could not be installed"}]}
     state["requirements"] = seen["requirements"]
-    listed = re.search(r"^modules: (.+)$", seen["log"], re.M)
-    modules = listed[1].split() if listed else [state["package"].replace("-", "_")]
-    base = task(state) + "\n\n" + llm.data("inside the installed package", seen["log"])
+    inside, _, tried = seen["log"].partition(MARK)
+    listed = re.search(r"^modules: (.+)$", inside, re.M)
+    state["modules"] = modules = listed[1].split() if listed else [state["package"].replace("-", "_")]
+    try:
+        tried = json.loads(tried.splitlines()[0]) if tried else []
+    except ValueError:
+        tried = []
+    base = task(state) + "\n\n" + llm.data("inside the installed package", inside[-8000:])
     attempts = []
-    for _ in range(ATTEMPTS):
+
+    def test(code, writer):
+        attempt = {"script": code, "by": writer, "run": None, "why": judge.script_problem(code, facts)}
+        if attempt["why"]:
+            attempt["why"] = f"rejected before running, because {attempt['why']}"
+        else:
+            attempt["run"] = run(state["python"], state["requirements"], issue["created_at"], code, label=f"Script by {writer.split('/')[-1]}")
+            attempt["why"] = WHY[judge.outcome(attempt["run"], facts, modules, code)]
+        return attempt
+
+    def ask_and_test(writer, history):
+        try:
+            return test(code_in(llm.chat("script", SYSTEM, base + history, usage, writer)), writer)
+        except llm.ModelError as e:
+            return {"script": "", "by": writer, "run": None, "why": f"no script, because {e}"}
+
+    def result():
+        works = [a for a in attempts if a["why"] == WHY["matches"]]
+        if not works:
+            return None
+        best = min(works, key=lambda a: len(a["script"]))
+        attempts.sort(key=lambda a: a is best)  # the one we go on with is last
+        return {"reproduced": True, "script": best["script"], "attempts": attempts, "requirements": state["requirements"], "modules": modules}
+
+    easy = simplest(tried, facts, modules)
+    if easy:
+        attempts.append(test(easy, "code, without a model"))
+    writers = [model] if model else list(dict.fromkeys([os.environ["LLM_MODEL_FAST"], os.environ["LLM_MODEL_STRONG"]]))
+    for _ in range(ROUNDS):
+        if result():
+            break
         history = "".join(
             f"\n\nAttempt {i} did not reproduce it.\n```python\n{a['script']}\n```\nWhat happened: {a['why']}\n"
             + llm.data("sandbox log", a["run"]["log"][-3000:] if a["run"] else "not run")
             for i, a in enumerate(attempts, 1))
-        code = code_in(llm.chat("script", SYSTEM, base + history, usage, model))
-        attempt = {"script": code, "run": None, "why": judge.script_problem(code, facts)}
-        attempts.append(attempt)
-        if attempt["why"]:
-            attempt["why"] = f"rejected before running, because {attempt['why']}"
-            continue
-        attempt["run"] = run(state["python"], state["requirements"], issue["created_at"], code)
-        result = judge.outcome(attempt["run"], facts, modules)
-        attempt["why"] = {"matches": "same error as reported", "passes": "the script finished without the reported problem",
-                          "other_error": "it failed in a different way, or without going through the reported package", "run_failed": "it could not be installed or ran too long"}[result]
-        if result == "matches":
-            return {"reproduced": True, "script": code, "attempts": attempts, "requirements": state["requirements"], "modules": modules}
-    return {"reproduced": False, "script": None, "attempts": attempts}
+        with ThreadPoolExecutor(2) as pool:
+            attempts += pool.map(lambda w: ask_and_test(w, history), writers)
+    return result() or {"reproduced": False, "script": None, "attempts": attempts}

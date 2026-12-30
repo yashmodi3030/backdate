@@ -5,7 +5,7 @@ import re
 import httpx
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import llm, pypi
 
@@ -122,13 +122,52 @@ def find_package(repo, guess, quoted_fact):
     return canonicalize_name(name) if canonicalize_name(name) in options else None
 
 
-def read(issue, usage, model=None):
+class Known(BaseModel):
+    """What the visitor adds or corrects by hand."""
+    package: str = Field("", max_length=100)
+    package_version: str = Field("", max_length=60)
+    python_version: str = Field("", max_length=10)
+    error: str = Field("", max_length=1000)
+
+
+def add_known(facts, known):
+    """The visitor's own words replace what the model read. They are marked, so nobody mistakes them for the report."""
+    def put(name, value):
+        setattr(facts, name, Fact(value=value, quote=""))
+
+    if known.package:
+        if not re.fullmatch(r"[\w.-]+", known.package) or not pypi.releases(known.package):
+            raise UserError(f"PyPI has no package called {known.package}.")
+        put("package", canonicalize_name(known.package))
+    if known.package_version:
+        version = known.package_version.strip().lstrip("v=")
+        name = facts.package.value if facts.package else ""
+        if not re.fullmatch(r"[\w.+!-]+", version) or (name and version not in pypi.releases(name)):
+            raise UserError(f"{name or 'That package'} has no stable release {version} on PyPI.")
+        put("package_version", f"=={version}")
+    if known.python_version:
+        if not re.fullmatch(r"3\.([89]|1[0-4])", known.python_version):
+            raise UserError("Give the Python version as 3.8 to 3.14.")
+        put("python_version", known.python_version)
+    if known.error:
+        last = known.error.strip().splitlines()[-1].strip()
+        kind = re.match(r"([A-Za-z_][\w.]*(?:Error|Exception|Warning|Exit|Interrupt|Iteration))\s*(?::\s*(.*))?$", last)
+        facts.error_type = facts.error_message = facts.wrong_output = None
+        if kind:
+            put("error_type", kind[1].rsplit(".", 1)[-1])
+        if not kind or kind[2]:
+            put("error_message", kind[2] if kind else last)
+
+
+def read(issue, usage, model=None, known=None):
     source = f"{issue['title']}\n{issue['body'][:BODY_CHARS]}"
     user = f"Repository: {issue['repo']}\nReported: {issue['created_at']}\n\n{llm.data('bug report', source)}"
     raw = llm.ask("read", SYSTEM, user, Facts, usage, model)
     guess = raw.package.value if raw.package else ""
     facts, dropped = verify(raw, source)
-    package = find_package(issue["repo"], guess, facts.package)
+    if known:
+        add_known(facts, known)
+    package = facts.package.value if known and known.package else find_package(issue["repo"], guess, facts.package)
     missing = []
     if not package:
         missing.append("the name of the package on PyPI")

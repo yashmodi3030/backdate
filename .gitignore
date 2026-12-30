@@ -6,3 +6,4 @@ __pycache__/
 .pytest_cache/
 # Full issue texts belong to their authors. scripts fetch them when needed.
 evals/issues/
+evals/runs/

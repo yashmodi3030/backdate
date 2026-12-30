@@ -9,7 +9,7 @@ os.environ.setdefault("SIGNING_KEY", "test")
 from fastapi.testclient import TestClient  # noqa: E402
 
 import main  # noqa: E402
-from backdate import check, judge, limits, llm, read, scout  # noqa: E402
+from backdate import check, hunt, judge, limits, llm, read, scout, script  # noqa: E402
 
 FACTS = {"error_type": {"value": "TypeError"}, "error_message": {"value": "Client.__init__() got an unexpected keyword argument 'proxies'"}}
 TRACE = """Traceback (most recent call last):
@@ -143,7 +143,7 @@ def test_suspects_need_pypi_and_a_page(monkeypatch):
 def test_only_the_suspect_changes_between_runs():
     calls = []
 
-    def fake(python, requirements, cutoff, script, optional=()):
+    def fake(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
         calls.append((requirements, cutoff, script))
         old = "httpx==0.27.2" in requirements
         return ran("" if old else SAME, 0 if old else 1, {"openai": "1.55.2", "httpx": "0.27.2" if old else "0.28.0"})
@@ -151,14 +151,18 @@ def test_only_the_suspect_changes_between_runs():
     state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "s", "modules": ["openai"], "facts": FACTS,
              "requirements": ["openai", "httpx==0.28.0"], "issue": {"created_at": "2024-11-30T00:00:00Z"},
              "attempts": [{"run": ran(SAME, 1, {"openai": "1.55.2", "httpx": "0.28.0"})}],
-             "suspects": [{"package": "httpx", "new": "0.28.0", "old": "0.27.2"}]}
+             "suspects": [{"package": "httpx", "new": "0.28.0", "old": "0.27.2", "released": "2024-11-28T14:00:00Z", "quote": "", "url": ""}]}
     check.pypi.releases, real = lambda name: {}, check.pypi.releases
     try:
         result = check.check(state, [], run=fake)
     finally:
         check.pypi.releases = real
     assert result["verdict"] == judge.UPSTREAM
-    assert sorted(c[0] for c in calls) == [["openai==1.55.2", "httpx==0.27.2"], ["openai==1.55.2", "httpx==0.28.0"]]
+    pair = [["openai==1.55.2", "httpx==0.27.2"], ["openai==1.55.2", "httpx==0.28.0"]]
+    # Once as of the report, once more as of just before the suspect came out, and once with the newest of everything.
+    assert sorted(c[0] for c in calls if c[1] == "2024-11-30T00:00:00Z") == pair
+    assert sorted(c[0] for c in calls if c[1] == "2024-11-28T13:59:59Z") == pair
+    assert [c[0] for c in calls if c[0] not in pair] == [["openai", "httpx"]]
     assert result["suspects"][0]["also_changed"] == []
 
 
@@ -167,7 +171,7 @@ def test_a_repaired_script_reruns_everything(monkeypatch):
     monkeypatch.setattr("backdate.script.repair", lambda state, reported, healthy, usage, model, refused: "fixed" if refused else "worse")
     calls = []
 
-    def fake(python, requirements, cutoff, script, optional=()):
+    def fake(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
         calls.append(script)
         packages = {"openai": "1", "httpx": "2"}
         if "httpx==0.28.0" in requirements:
@@ -177,10 +181,10 @@ def test_a_repaired_script_reruns_everything(monkeypatch):
     state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "typo", "modules": ["openai"], "facts": FACTS,
              "requirements": ["openai"], "issue": {"created_at": "2024-11-30T00:00:00Z"},
              "attempts": [{"run": ran(SAME, 1, {"openai": "1", "httpx": "2"})}],
-             "suspects": [{"package": "httpx", "new": "0.28.0", "old": "0.27.2"}]}
+             "suspects": [{"package": "httpx", "new": "0.28.0", "old": "0.27.2", "released": "2024-11-28T14:00:00Z", "quote": "", "url": ""}]}
     result = check.check(state, [], run=fake)
     assert result["verdict"] == judge.UPSTREAM and result["script"] == "fixed" and result["repaired"]
-    assert calls == ["typo", "typo", "worse", "worse", "fixed", "fixed"]
+    assert calls == ["typo"] * 3 + ["worse"] * 3 + ["fixed"] * 5  # before, after, today; then the two cross-check runs
 
 
 def test_strangers_cannot_close_the_data_tag():
@@ -222,3 +226,91 @@ def test_limits(monkeypatch):
     limits.spend("b")
     with pytest.raises(read.UserError):
         limits.spend("c")
+
+
+def test_cross_check_can_only_weaken_a_verdict():
+    for c in OUTCOMES:
+        for d in OUTCOMES:
+            s = suspect("matches", "passes")
+            s["outcomes"].update(C=c, D=d)
+            assert (judge.verdict([], True, [s])[0] == judge.UPSTREAM) == (c != "matches" and d != "passes"), (c, d)
+
+
+DAYS = [f"2024-{m:02}-{d:02}T00:00:00Z" for m in range(1, 7) for d in (1, 8, 15, 22)]
+
+
+@pytest.mark.parametrize("culprit", [1, 2, 11, 22, 23])
+def test_date_search_finds_every_possible_culprit(monkeypatch, culprit):
+    """24 releases of two packages; one of them brings the error."""
+    log = [(day, "ab"[i % 2], f"{i}.0") for i, day in enumerate(DAYS)]
+    monkeypatch.setattr("backdate.pypi.releases", lambda name: {v: d for d, n, v in log if n == name})
+    runs = []
+
+    def env(date):
+        return {"date": date, "packages": {"tested": "1", **{n: v for d, n, v in log if d <= date}},
+                "outcome": "matches" if date >= DAYS[culprit] else "passes"}
+
+    def test(date):
+        runs.append(date)
+        return env(date)
+
+    low, high = hunt.narrow(env(DAYS[0]) | {"packages": {"tested": "1", "a": "0.0", "b": "none"}}, env("2024-07-01T00:00:00Z"), "tested", test)
+    assert f"{culprit}.0" in [high["packages"][n] for n in hunt.changed(low, high, "tested")]
+    assert len(hunt.changed(low, high, "tested")) == 1 and len(runs) <= 12
+
+
+def test_date_search_gives_up_when_nothing_can_be_run(monkeypatch):
+    monkeypatch.setattr("backdate.pypi.releases", lambda name: {str(i): d for i, d in enumerate(DAYS)})
+    low, high = {"date": DAYS[0], "packages": {"a": "0"}}, {"date": "2025-01-01", "packages": {"a": "23"}}
+    assert hunt.narrow(low, high, "t", lambda d: {"date": d, "packages": {}, "outcome": "run_failed"}) == (low, high)
+
+
+def test_a_break_older_than_the_reported_version_is_found_and_never_cleared_too_early(monkeypatch):
+    """httpx broke it in March. The package came out in May, so rolling back to May proves nothing."""
+    days = {"openai": {"1.0": "2024-05-01T00:00:00Z"},
+            "httpx": {"0.26.0": "2018-01-01T00:00:00Z", "0.27.0": "2024-02-01T00:00:00Z", "0.28.0": "2024-03-01T00:00:00Z", "0.28.1": "2024-04-01T00:00:00Z"}}
+    monkeypatch.setattr("backdate.pypi.releases", lambda name: days.get(name, {}))
+    monkeypatch.setattr("backdate.scout.explain", lambda *a: {})
+
+    def fake(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
+        pin = next((r.split("==")[1] for r in requirements if r.startswith("httpx==")), None)
+        version = pin or [v for v, d in days["httpx"].items() if d <= cutoff][-1]
+        bad = version.startswith("0.28")
+        return ran(SAME if bad else "", int(bad), {"openai": "1.0", "httpx": version})
+
+    state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "s", "modules": ["openai"], "facts": FACTS,
+             "requirements": ["openai"], "issue": {"created_at": "2024-06-01T00:00:00Z", "repo": "o/r"}, "suspects": [],
+             "attempts": [{"run": ran(SAME, 1, {"openai": "1.0", "httpx": "0.28.1"})}]}
+    state.update(check.check(state, [], run=fake))
+    assert state["verdict"] == judge.NOT_UPSTREAM and check.worth_hunting(state)
+    state.update(hunt.hunt(state, [], run=fake))
+    assert state["verdict"] == judge.UPSTREAM
+    assert [(s["package"], s["new"], s["old"]) for s in state["suspects"]] == [("httpx", "0.28.0", "0.27.0")]
+
+
+def test_errors_through_an_object_of_the_package_count_but_direct_calls_do_not():
+    log = SAME.replace("site-packages/openai", "site-packages/typer")
+    assert judge.outcome(ran(log, 1), FACTS, ["mytool"], "from mytool.main import app\napp()") == "matches"
+    assert judge.outcome(ran(log, 1), FACTS, ["mytool"], "import mytool, typer\ntyper.run()") == "other_error"
+
+
+def test_look_script_is_valid_python():
+    import ast
+    code = script.LOOK.format(package="x", words=["a'b"], paths=["x/y.py"], mark=script.MARK)
+    ast.parse(code)
+    assert "\\n" in code  # newlines inside strings stay escaped
+
+
+def test_simple_script_is_used_before_any_model(monkeypatch):
+    monkeypatch.setattr("backdate.llm.chat", lambda *a: pytest.fail("no model should be needed"))
+
+    def fake(python, requirements, cutoff, code, package_cutoffs=None, optional=(), label="", log_chars=0):
+        if label == script.LOOKING:
+            tried = [{"script": "import openai\n", "exit_code": 1, "log": SAME}]
+            return ran(f"modules: openai\n{script.MARK}{json.dumps(tried)}\n", 0, {"openai": "1"})
+        return ran(SAME, 1, {"openai": "1"})
+
+    state = {"facts": FACTS, "issue": {"title": "t", "body": "", "created_at": "2024-01-01T00:00:00Z"}, "python": "3.11",
+             "requirements": ["openai"], "package": "openai"}
+    done = script.write(state, [], run=fake)
+    assert done["reproduced"] and done["script"] == "import openai\n" and len(done["attempts"]) == 1

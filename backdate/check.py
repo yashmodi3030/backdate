@@ -1,6 +1,6 @@
 """Step 4. Runs the same script before and after each suspect release, then judges."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from packaging.requirements import Requirement
 
@@ -11,6 +11,18 @@ def pinned(requirements, package, version):
     return [r for r in requirements if Requirement(r).name != package] + [f"{package}=={version}"]
 
 
+REPAIRS = 2
+
+
+def exact_requirements(state, base):
+    """The version under test stays what it was in the first run, whatever the report's range allowed."""
+    return [f"{state['package']}=={base['packages'][state['package']]}", *state["requirements"][1:]]
+
+
+def stamp(date, **shift):
+    return (datetime.fromisoformat(date) + timedelta(**shift)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def roll_back(state, exact, base, run):
     """The same script with every dependency as it was the day after the reported version came out."""
     if len(base["packages"]) == 1:
@@ -18,34 +30,60 @@ def roll_back(state, exact, base, run):
     uploaded = pypi.releases(state["package"]).get(base["packages"][state["package"]])
     if not uploaded:
         return None
-    day = (datetime.fromisoformat(uploaded) + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    day = min(day, state["issue"]["created_at"])
-    result = run(state["python"], exact, day, state["script"], optional=exact[1:])
-    return {"outcome": judge.outcome(result, state["facts"], state["modules"]), "date": day[:10], "run": result}
+    day = min(stamp(uploaded, days=1), state["issue"]["created_at"])
+    result = run(state["python"], exact, day, state["script"], optional=exact[1:], label=f"Every dependency as of {day[:10]}")
+    return {"outcome": judge.outcome(result, state["facts"], state["modules"], state["script"]), "date": day[:10], "cutoff": day, "run": result}
 
 
-REPAIRS = 2
+def try_today(state, run):
+    """The same script with the newest version of everything: does the maintainer still have to act?"""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    names = [Requirement(r).name for r in state["requirements"]]
+    result = run(state["python"], names, now, state["script"], optional=names[1:], label="Newest version of everything")
+    return {"outcome": judge.outcome(result, state["facts"], state["modules"], state["script"]), "date": now[:10],
+            "version": result["packages"].get(state["package"], ""), "run": result}
 
 
-def run_all(state, exact, base, run):
-    """Every before and after run, side by side. Returns (suspects, rollback)."""
+def run_all(state, exact, base, run, known=(None, None)):
+    """Every before and after run, side by side. Returns (suspects, rollback, today).
+
+    `known` holds a rollback and a today result that this same script already has."""
     suspects = [dict(s, runs={}, outcomes={}) for s in state.get("suspects", [])]
     jobs = [(s, letter, version) for s in suspects for letter, version in (("A", s["new"]), ("B", s["old"]))]
 
     def one(job):
         s, _, version = job
-        return run(state["python"], pinned(exact, s["package"], version), state["issue"]["created_at"], state["script"])
+        return run(state["python"], pinned(exact, s["package"], version), state["issue"]["created_at"], state["script"],
+                   label=f"{s['package']} {version}")
 
     with ThreadPoolExecutor(8) as pool:
-        rolled = pool.submit(roll_back, state, exact, base, run)
+        rolled = pool.submit(lambda: known[0] or roll_back(state, exact, base, run))
+        today = pool.submit(lambda: known[1] or try_today(state, run))
         for (s, letter, _), result in zip(jobs, pool.map(one, jobs)):
             s["runs"][letter] = result
-            s["outcomes"][letter] = judge.outcome(result, state["facts"], state["modules"])
+            s["outcomes"][letter] = judge.outcome(result, state["facts"], state["modules"], state["script"])
     for s in suspects:
         a, b = s["runs"]["A"]["packages"], s["runs"]["B"]["packages"]
         s["also_changed"] = [f"{n}: {b.get(n, 'absent')} to {a.get(n, 'absent')}" for n in sorted({*a, *b})
                              if a.get(n) != b.get(n) and n != s["package"]] if a and b else []
-    return suspects, rolled.result()
+    return suspects, rolled.result(), today.result()
+
+
+def cross_check(state, suspect, exact, run):
+    """The same two versions again, in a second environment: everything else as it was just before the suspect came out."""
+    day, reported = stamp(suspect["released"], seconds=-1), state["issue"]["created_at"]
+    # The two packages being compared may be newer than that day. Everything else may not.
+    free = {state["package"]: reported, suspect["package"]: reported}
+
+    def one(version):
+        return run(state["python"], pinned(exact[:1], suspect["package"], version), day, state["script"], package_cutoffs=free,
+                   label=f"{suspect['package']} {version}, rest as of {day[:10]}")
+
+    with ThreadPoolExecutor(2) as pool:
+        old, new = pool.map(one, (suspect["old"], suspect["new"]))
+    suspect["runs"].update(C=old, D=new)
+    suspect["outcomes"].update({k: judge.outcome(suspect["runs"][k], state["facts"], state["modules"], state["script"]) for k in "CD"})
+    suspect["cross_date"] = day[:10]
 
 
 def broken_script_logs(suspects):
@@ -57,12 +95,11 @@ def broken_script_logs(suspects):
 
 
 def check(state, usage, model=None, run=runner.run):
-    suspects, rollback, repaired = [], None, False
+    suspects, rollback, today, repaired = [], None, None, state.get("repaired", False)
     if state.get("reproduced"):
         base = state["attempts"][-1]["run"]
-        # The version under test stays what it was in the first run, whatever the report's range allowed.
-        exact = [f"{state['package']}=={base['packages'][state['package']]}", *state["requirements"][1:]]
-        suspects, rollback = run_all(state, exact, base, run)
+        exact = exact_requirements(state, base)
+        suspects, rollback, today = run_all(state, exact, base, run, (state.get("rollback"), state.get("today")))
         refused = ""
         for _ in range(REPAIRS):
             logs = broken_script_logs(suspects)
@@ -71,11 +108,21 @@ def check(state, usage, model=None, run=runner.run):
                 break
             # A new script proves nothing about the old runs, so every run is done again.
             tried = dict(state, script=better)
-            new_suspects, new_rollback = run_all(tried, exact, base, run)
-            if any(s["outcomes"]["A"] == "matches" for s in new_suspects):
-                repaired, state, suspects, rollback = True, tried, new_suspects, new_rollback
+            again = run_all(tried, exact, base, run)
+            if any(s["outcomes"]["A"] == "matches" for s in again[0]):
+                repaired, state, (suspects, rollback, today) = True, tried, again
             else:
                 refused = better  # it no longer shows the reported bug, so the earlier script and runs stand
+        causes = [s for s in suspects if judge.pair(s) == "cause"]
+        if len(causes) == 1:
+            cross_check(state, causes[0], exact, run)
     name, why = judge.verdict(state["missing"], state.get("reproduced"), suspects, rollback)
-    return {"suspects": suspects, "rollback": rollback, "script": state.get("script"), "repaired": repaired,
-            "verdict": name, "why": why}
+    released = pypi.releases(state["package"]).get(base["packages"][state["package"]]) if state.get("reproduced") else None
+    return {"suspects": suspects, "rollback": rollback, "today": today, "script": state.get("script"), "repaired": repaired,
+            "package_released": released, "verdict": name, "why": why}
+
+
+def worth_hunting(state):
+    """The bug is real and has dependencies around it, but no release has been shown to cause it."""
+    return bool(state.get("reproduced") and (state.get("rollback") or {}).get("outcome") in ("passes", "matches")
+                and not any(judge.pair(s) == "cause" for s in state["suspects"]))

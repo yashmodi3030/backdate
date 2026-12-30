@@ -1,6 +1,7 @@
 """Decides verdicts from saved runs. No model is involved anywhere in this file."""
 import ast
 import re
+import sys
 
 UPSTREAM = "Caused by upstream release"
 NOT_UPSTREAM = "Reproduced, not caused by the releases tested"
@@ -31,11 +32,23 @@ def normalise(message):
     return re.sub(r"\s+", " ", message).strip().lower()
 
 
-def outcome(run, facts, modules):
+def only_imports(script, modules):
+    """The script uses the package under test and no other installed package by name."""
+    roots = set()
+    for node in ast.walk(ast.parse(script)):
+        if isinstance(node, ast.Import):
+            roots |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            roots.add((node.module or "").split(".")[0])
+    outside = roots - sys.stdlib_module_names
+    return bool(outside) and outside <= set(modules)
+
+
+def outcome(run, facts, modules, script=""):
     """What one run showed: "run_failed", "matches", "passes" or "other_error".
 
     `modules` are the import names of the package under test. An error only counts if it came through them,
-    so a script cannot "reproduce" a bug by calling a dependency directly."""
+    or if `script` touches nothing else, so a script cannot "reproduce" a bug by calling a dependency directly."""
     if run["status"] != "ran":
         return "run_failed"
     log = run["log"]
@@ -48,6 +61,7 @@ def outcome(run, facts, modules):
             got = normalise(message)
             through = any(f"site-packages/{m}/" in log or f"site-packages/{m}.py" in log
                           or re.search(rf"\b{re.escape(m)}\b", message) for m in modules)
+            through = through or bool(script) and only_imports(script, modules)
             same_kind = not want_kind or want_kind.rsplit(".", 1)[-1] == kind
             same_text = want == got or (len(want) >= 8 and want in got) or (len(got) >= 20 and got in want)
             if same_kind and (same_text or not want) and through:
@@ -101,7 +115,15 @@ def verdict(missing, reproduced, suspects, rollback=None):
     results = [pair(s) for s in suspects]
     if results.count("cause") == 1:
         s = suspects[results.index("cause")]
-        return UPSTREAM, (f"The same script fails with {s['package']} {s['new']} and passes with {s['package']} {s['old']}.")
+        old, new = s["outcomes"].get("C"), s["outcomes"].get("D")  # the same two versions among older packages
+        if new == "passes":
+            return INCONCLUSIVE, (f"{s['package']} {s['new']} breaks this only together with another newer package, "
+                                  "so it is not the whole cause.")
+        if old == "matches":
+            return INCONCLUSIVE, (f"Going back to {s['package']} {s['old']} helps today, but with older packages around it the error "
+                                  "is there too, so something else is involved.")
+        twice = " The same happened a second time, among older packages." if (old, new) == ("passes", "matches") else ""
+        return UPSTREAM, (f"The same script fails with {s['package']} {s['new']} and passes with {s['package']} {s['old']}.{twice}")
     if results.count("cause") > 1:
         return INCONCLUSIVE, "Changing any one of several releases makes the error go away, so we cannot name one."
     if "unclear" in results:
