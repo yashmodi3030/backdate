@@ -103,8 +103,8 @@ def style():
 
 @app.get("/api/results")
 def results():
-    """What `python evals/run.py` last saved for the issues we never tuned on."""
-    return [json.loads(p.read_text()) for p in sorted(Path("evals/results").glob("test-*.json"))]
+    """What `python evals/run.py` saved for the two sets that were measured with frozen code."""
+    return [json.loads(p.read_text()) for name in ("fresh", "test") for p in sorted(Path("evals/results").glob(f"{name}-*.json"))]
 
 
 @app.get("/api/saved")

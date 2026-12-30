@@ -1,0 +1,550 @@
+{
+ "summary": {
+  "set": "test",
+  "variant": "baseline",
+  "date": "2026-12-31 03:46 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small",
+   "z-ai/glm-5.3-flash"
+  ],
+  "issues": 27,
+  "upstream_issues": 13,
+  "named_right_package": 12,
+  "named_right_release": 10,
+  "blamed_a_release": 12,
+  "false_blame": 0,
+  "other_issues": 14,
+  "own_bugs": 8,
+  "own_bugs_cleared": 8,
+  "right": 26,
+  "no_answer": 0,
+  "wrong": 1,
+  "errors": 0,
+  "middle_seconds": 1,
+  "middle_sandboxes": 0,
+  "cost_per_issue": 0.00044
+ },
+ "rows": [
+  {
+   "case": "X08",
+   "issue": "mpewsey/plsxml#4",
+   "label": "upstream",
+   "truth": [
+    "pandas",
+    "1.5.3",
+    "2.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pandas",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 5,
+   "sandboxes": 0,
+   "cost": 0.00107,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X12",
+   "issue": "a-r-j/graphein#266",
+   "label": "upstream",
+   "truth": [
+    "networkx",
+    "2.8.8",
+    "3.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "networkx",
+    "3.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00038,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X20",
+   "issue": "abersheeran/baize#73",
+   "label": "upstream",
+   "truth": [
+    "httpx",
+    "0.27.2",
+    "0.28.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "httpx",
+    "0.28.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.0002,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X11",
+   "issue": "jepegit/cellpy#316",
+   "label": "upstream",
+   "truth": [
+    "scipy",
+    "1.13.1",
+    "1.14.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "scipy",
+    "1.11.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00038,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X14",
+   "issue": "nebari-dev/nebari-jupyterhub-theme#14",
+   "label": "upstream",
+   "truth": [
+    "sqlalchemy",
+    "1.4.46",
+    "2.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "sqlalchemy",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00038,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X13",
+   "issue": "feincms/html-sanitizer#40",
+   "label": "upstream",
+   "truth": [
+    "lxml",
+    "5.1.1",
+    "5.2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "lxml",
+    "5.2.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00026,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X04",
+   "issue": "open-dicom/dicom_parser#87",
+   "label": "upstream",
+   "truth": [
+    "markupsafe",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00069,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  },
+  {
+   "case": "X01",
+   "issue": "scipp/scippnexus#215",
+   "label": "upstream",
+   "truth": [
+    "numpy",
+    "1.26.4",
+    "2.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "numpy",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00042,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X06",
+   "issue": "celery/kombu#1600",
+   "label": "upstream",
+   "truth": [
+    "importlib-metadata",
+    "4.13.0",
+    "5.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "importlib-metadata",
+    "5.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.0004,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X05",
+   "issue": "pallets/flask#4494",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.0003,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X16",
+   "issue": "omnilib/ufmt#259",
+   "label": "upstream",
+   "truth": [
+    "click",
+    "8.1.8",
+    "8.2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "click",
+    "8.2.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00025,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X10",
+   "issue": "fanout/django-grip#17",
+   "label": "upstream",
+   "truth": [
+    "urllib3",
+    "1.26.15",
+    "2.0.2"
+   ],
+   "said": "upstream",
+   "cause": [
+    "urllib3",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00028,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X07",
+   "issue": "pyupio/safety#437",
+   "label": "upstream",
+   "truth": [
+    "packaging",
+    "21.3",
+    "22.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "22.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00025,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X22",
+   "issue": "jmcnamara/XlsxWriter#848",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00032,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X28",
+   "issue": "Textualize/rich#1998",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00037,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X26",
+   "issue": "tobymao/sqlglot#319",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00019,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X27",
+   "issue": "hynek/structlog#476",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00024,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X32",
+   "issue": "scrapinghub/dateparser#1061",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 4,
+   "sandboxes": 0,
+   "cost": 0.00026,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X31",
+   "issue": "astanin/python-tabulate#192",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00021,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X25",
+   "issue": "mahmoud/boltons#348",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00068,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X23",
+   "issue": "python-jsonschema/jsonschema#904",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00031,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X35",
+   "issue": "pyparsing/pyparsing#367",
+   "label": "usage_error",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.001,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X33",
+   "issue": "python-jsonschema/jsonschema#1086",
+   "label": "usage_error",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00038,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X36",
+   "issue": "Delgan/loguru#571",
+   "label": "usage_error",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00044,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X40",
+   "issue": "mivek/python-metar-taf-parser#32",
+   "label": "unclear",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.0007,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X39",
+   "issue": "Yelp/detect-secrets#562",
+   "label": "unclear",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00072,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X37",
+   "issue": "okken/pytest-check#111",
+   "label": "unclear",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00071,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  }
+ ]
+}

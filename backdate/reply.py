@@ -33,7 +33,11 @@ def draft(state):
                      f"release and passes with {s['package']} {s['old']}.")
         if s["quote"]:
             parts.append(f"The upstream notes say: \"{s['quote']}\"\n{s['url']}")
-        parts.append(f"Until this is fixed, going back should help:\n```\npip install \"{s['package']}=={s['old']}\"\n```")
+        if judge.stacked(s):
+            parts.append(f"I saw this with the other packages as they were on {s['cross_date']}. Going back to {s['package']} {s['old']} alone is not enough "
+                         "today, because another error then appears.")
+        else:
+            parts.append(f"Until this is fixed, going back should help:\n```\npip install \"{s['package']}=={s['old']}\"\n```")
     elif name == judge.NOT_UPSTREAM:
         if (state.get("rollback") or {}).get("outcome") == "matches":
             parts.append(f"The error also appears with dependencies as they were on {state['rollback']['date']}, so a later dependency "

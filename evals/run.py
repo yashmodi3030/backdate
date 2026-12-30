@@ -23,6 +23,7 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(HERE.parent / ".env")
 load_dotenv(HERE.parent / ".env.local")
+from packaging.utils import canonicalize_name  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
 from backdate import check, hunt, judge, llm, read, runner, scout, script  # noqa: E402
@@ -90,6 +91,14 @@ def grade(row):
     return "right" if row["label"] in ("usage_error", "unclear") and not row["error"] else "no answer"
 
 
+def mark(row):
+    truth = row["truth"]
+    row["false_blame"] = row["said"] == "upstream" and (not truth or row["cause"][0] != truth[0])
+    row["right_package"] = bool(truth and row["cause"] and row["cause"][0] == truth[0])
+    row["right_release"] = bool(row["right_package"] and row["cause"][1] == truth[2])
+    row["grade"] = grade(row)
+
+
 def one(name, variant):
     case, usage, count, started = CASES[name], [], [], time.time()
     row = {"case": name, "issue": case["issue"], "label": case["label"], "truth": case["cause"], "said": "error", "cause": None, "error": None}
@@ -98,7 +107,7 @@ def one(name, variant):
             text = report(name, variant)
             guess = llm.ask("script", BASELINE, llm.data("bug report", f"{text['title']}\n{text['body'][:read.BODY_CHARS]}"), Guess, usage)
             row["said"] = guess.verdict if guess.verdict in ("upstream", "not_upstream") else "unknown"
-            row["cause"] = [guess.package, guess.version] if row["said"] == "upstream" else None
+            row["cause"] = [canonicalize_name(guess.package or "?"), guess.version] if row["said"] == "upstream" else None
         else:
             state = pipeline(name, variant, usage, count)
             (HERE / "runs").mkdir(exist_ok=True)
@@ -112,11 +121,7 @@ def one(name, variant):
     except Exception as e:  # one broken case must not lose the others
         row["error"] = f"{type(e).__name__}: {e}"[:300]
     row.update(seconds=round(time.time() - started), sandboxes=len(count), cost=round(sum(u["cost"] or 0 for u in usage), 5))
-    truth = case["cause"]
-    row["false_blame"] = row["said"] == "upstream" and (not truth or row["cause"][0] != truth[0])
-    row["right_package"] = bool(truth and row["cause"] and row["cause"][0] == truth[0])
-    row["right_release"] = bool(row["right_package"] and row["cause"][1] == truth[2])
-    row["grade"] = grade(row)
+    mark(row)
     print(f"{variant:9} {name:4} {row['grade']:9} {case['label']:12} said {row['said']:15} {row['cause'] or ''} "
           f"{row['seconds']}s {row['sandboxes']} sandboxes {row['error'] or row.get('why', '')[:110]}", flush=True)
     return row
@@ -127,7 +132,7 @@ def summarise(name, variant, rows):
     blamed = [r for r in rows if r["said"] == "upstream"]
     middle = lambda key: sorted(r[key] for r in rows)[len(rows) // 2]
     return {"set": name, "variant": variant, "date": time.strftime("%Y-%m-%d %H:%M IST"), "provider": os.environ["LLM_PROVIDER"],
-            "models": sorted({os.environ["LLM_MODEL_FAST"], os.environ["LLM_MODEL_STRONG"]}), "issues": len(rows),
+            "models": [os.environ["LLM_MODEL_STRONG"]] if "baseline" in variant else sorted({os.environ[k] for k in ("LLM_MODEL_FAST", "LLM_MODEL_STRONG", "LLM_MODEL_HEAVY") if os.environ.get(k)}), "issues": len(rows),
             "upstream_issues": len(upstream), "named_right_package": sum(r["right_package"] for r in upstream),
             "named_right_release": sum(r["right_release"] for r in upstream), "blamed_a_release": len(blamed),
             "false_blame": sum(r["false_blame"] for r in rows), "other_issues": len(other),

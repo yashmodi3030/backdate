@@ -76,6 +76,8 @@ def cross_check(state, suspect, exact, run, rollback):
     # The two packages being compared may be newer than that day. Everything else may not.
     free = {state["package"]: reported, suspect["package"]: reported}
     days = [stamp(suspect["released"], seconds=-1)]
+    if suspect["outcomes"].get("B") == "other_error":
+        days.append(stamp(suspect["released"], days=-180))  # old enough to be before the second break, new enough to install
     if (rollback or {}).get("cutoff", reported) < reported:
         days.append(rollback["cutoff"])
     for day in days:
@@ -88,7 +90,7 @@ def cross_check(state, suspect, exact, run, rollback):
         suspect["runs"].update(C=old, D=new)
         suspect["outcomes"].update({k: judge.outcome(suspect["runs"][k], state["facts"], state["modules"], state["script"]) for k in "CD"})
         suspect["cross_date"] = day[:10]
-        if "run_failed" not in (suspect["outcomes"]["C"], suspect["outcomes"]["D"]):
+        if "run_failed" not in (suspect["outcomes"]["C"], suspect["outcomes"]["D"]) and (suspect["outcomes"].get("B") != "other_error" or judge.stacked(suspect)):
             break
 
 
@@ -138,6 +140,10 @@ def check(state, usage, model=None, run=runner.run):
         causes = [s for s in suspects if judge.pair(s) == "cause"]
         if len(causes) == 1:
             cross_check(state, causes[0], exact, run, rollback)
+        elif not causes:
+            # The old release may only uncover a second break. Look for a clean pair among older packages.
+            for s in [s for s in suspects if (s["outcomes"]["A"], s["outcomes"]["B"]) == ("matches", "other_error")][:2]:
+                cross_check(state, s, exact, run, rollback)
     name, why = judge.verdict(state["missing"], state.get("reproduced"), suspects, rollback)
     released = pypi.releases(state["package"]).get(base["packages"][state["package"]]) if state.get("reproduced") else None
     return {"suspects": suspects, "rollback": rollback, "today": today, "script": state.get("script"), "repaired": repaired,

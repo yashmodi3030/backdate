@@ -110,8 +110,9 @@ def repair(state, reported_log, healthy_log, usage, model=None, refused=""):
     return None if judge.script_problem(code, state["facts"]) else code
 
 
+NOT_THROUGH = "the reported error came up, but the reported package had no part in it"
 WHY = {"matches": "same error as reported", "passes": "the script finished without the reported problem",
-       "other_error": "it failed in a different way, or without going through the reported package",
+       "other_error": "it failed in a different way",
        "run_failed": "it could not be installed or ran too long"}
 
 
@@ -123,7 +124,7 @@ def simplest(tried, facts, modules):
 
 
 def write(state, usage, model=None, run=runner.run):
-    """Up to three rounds. In each, two models write a script side by side and see what every earlier one did."""
+    """Up to three rounds. In each, two or three models write a script side by side and see what every earlier one did."""
     issue, facts = state["issue"], state["facts"]
     seen = look(state, run)
     if seen["status"] == "install_failed":
@@ -148,7 +149,10 @@ def write(state, usage, model=None, run=runner.run):
             attempt["why"] = f"rejected before running, because {attempt['why']}"
         else:
             attempt["run"] = run(state["python"], state["requirements"], issue["created_at"], code, label=f"Script by {writer.split('/')[-1]}")
-            attempt["why"] = WHY[judge.outcome(attempt["run"], facts, modules, code)]
+            ended = judge.outcome(attempt["run"], facts, modules, code)
+            attempt["why"] = WHY[ended]
+            if ended == "other_error" and judge.outcome(attempt["run"], facts, [""], code) == "matches":
+                attempt["why"] = NOT_THROUGH
         return attempt
 
     def ask_and_test(writer, history):
@@ -169,13 +173,16 @@ def write(state, usage, model=None, run=runner.run):
     if easy:
         attempts.append(test(easy, "code, without a model"))
     writers = [model] if model else list(dict.fromkeys([os.environ["LLM_MODEL_FAST"], os.environ["LLM_MODEL_STRONG"]]))
-    for _ in range(ROUNDS):
+    heavy = os.environ.get("LLM_MODEL_HEAVY")
+    for number in range(ROUNDS):
         if result():
             break
+        if number == 1 and heavy and not model:
+            writers.append(heavy)  # slower and dearer, so only for reports the other two could not crack at once
         history = "".join(
             f"\n\nAttempt {i} did not reproduce it.\n```python\n{a['script']}\n```\nWhat happened: {a['why']}\n"
             + llm.data("sandbox log", a["run"]["log"][-3000:] if a["run"] else "not run")
             for i, a in enumerate(attempts, 1))
-        with runner.Pool(2) as pool:
+        with runner.Pool(3) as pool:
             attempts += pool.map(lambda w: ask_and_test(w, history), writers)
     return result() or {"reproduced": False, "script": None, "attempts": attempts}

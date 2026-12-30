@@ -73,9 +73,12 @@ def outcome(run, facts, modules, script=""):
             if same_kind and (same_text or not want) and through:
                 return "matches"
             return "other_error"
-    elif facts.get("wrong_output") and run["exit_code"] == 0:
-        wrong = facts["wrong_output"]["value"].strip().strip("'\"")
-        if any(line.strip().strip("'\"") == wrong for line in log.splitlines()):
+    by_assert = (facts.get("error_type") or {}).get("value") == "AssertionError"  # the reporter's own test, not the package's error
+    if facts.get("wrong_output") and run["exit_code"] == 0 and (by_assert or not (facts.get("error_type") or facts.get("error_message"))):
+        # Whole lines only, and all of them in a row, so part of a longer value does not count.
+        plain = lambda text: [line.strip().strip("'\"") for line in text.splitlines() if line.strip()]
+        wrong, shown = plain(facts["wrong_output"]["value"].strip().strip("'\"")), plain(log)
+        if wrong and any(shown[i:i + len(wrong)] == wrong for i in range(len(shown))):
             return "matches"
     return "passes" if run["exit_code"] == 0 else "other_error"
 
@@ -104,6 +107,12 @@ def script_problem(script, facts):
     return None
 
 
+def stacked(suspect):
+    """With the old release, the script meets another problem among today's packages. Among older ones, the pair is clean."""
+    o = suspect["outcomes"]
+    return (o["A"], o["B"], o.get("C"), o.get("D")) == ("matches", "other_error", "passes", "matches")
+
+
 def pair(suspect):
     """What the before and after runs of one suspect say."""
     new, old = suspect["outcomes"]["A"], suspect["outcomes"]["B"]
@@ -111,6 +120,8 @@ def pair(suspect):
         return "cause"
     if new == "matches" and old == "matches":
         return "not_cause"
+    if stacked(suspect):
+        return "cause"
     return "unclear"
 
 
@@ -122,6 +133,9 @@ def verdict(missing, reproduced, suspects, rollback=None):
     results = [pair(s) for s in suspects]
     if results.count("cause") == 1:
         s = suspects[results.index("cause")]
+        if stacked(s):
+            return UPSTREAM, (f"With other packages as of {s['cross_date']}, the same script fails with {s['package']} {s['new']} and passes with "
+                              f"{s['package']} {s['old']}. Among the packages in the report, going back to {s['old']} uncovers a second, different error.")
         old, new = s["outcomes"].get("C"), s["outcomes"].get("D")  # the same two versions among older packages
         if new == "passes":
             return INCONCLUSIVE, (f"{s['package']} {s['new']} breaks this only together with another newer package, "

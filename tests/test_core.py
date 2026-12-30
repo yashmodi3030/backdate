@@ -557,3 +557,37 @@ def test_a_lost_sandbox_is_replaced_once(monkeypatch):
 
     monkeypatch.setattr(runner, "run_once", once)
     assert runner.run("3.12", ["a"], "2024") == "ok" and len(calls) == 2
+
+
+def test_wrong_output_over_several_lines_and_inside_an_assert():
+    facts = {"wrong_output": {"value": "┌──┐\n│ a│\n└──┘"}}
+    assert judge.outcome(ran("intro\n┌──┐\n│ a│\n└──┘\n"), facts, []) == "matches"
+    assert judge.outcome(ran("┌──┐\n│ b│\n└──┘\n"), facts, []) == "passes"
+    facts = {"error_type": {"value": "AssertionError"}, "error_message": {"value": "assert {'a': 1} == {'a': 200}"}, "wrong_output": {"value": "{'a': 1}"}}
+    assert judge.outcome(ran("{'a': 1}\n"), facts, ["boltons"]) == "matches"
+    assert judge.outcome(ran("{'a': 200}\n"), facts, ["boltons"]) == "passes"
+    facts["error_type"]["value"] = "KeyError"
+    assert judge.outcome(ran("{'a': 1}\n"), facts, ["boltons"]) == "passes"
+
+
+def test_two_breaks_on_top_of_each_other():
+    from backdate import check, reply
+    other = TRACE.format("ImportError: cannot import name 'json' from 'itsdangerous'")
+
+    def run(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
+        old, early = "jinja2==3.0.3" in requirements, cutoff < "2022-02"
+        bad = SAME if not old else "" if early else other
+        return ran(bad, 1 if bad else 0, {"openai": "1.1.2", "jinja2": "3.0.3" if old else "3.1.0"})
+
+    suspect = {"package": "jinja2", "old": "3.0.3", "new": "3.1.0", "released": "2022-03-24T00:00:00Z", "quote": "", "url": "https://x",
+               "outcomes": {"A": "matches", "B": "other_error"}, "runs": {}}
+    state = {"package": "openai", "requirements": ["openai"], "python": "3.8", "modules": ["openai"], "facts": FACTS, "script": "import openai",
+             "issue": {"created_at": "2022-03-29T00:00:00Z"}}
+    check.cross_check(state, suspect, ["openai==1.1.2"], run, {"cutoff": "2020-04-04T00:00:00Z"})
+    assert judge.pair(suspect) == "cause" and suspect["cross_date"] == "2021-09-25"
+    name, why = judge.verdict([], True, [suspect])
+    assert name == judge.UPSTREAM and "second, different error" in why
+    text = reply.draft(dict(state, verdict=name, missing=[], suspects=[suspect], attempts=[{"run": {**ran(SAME, 1, {"openai": "1.1.2"}), "python": "3.8"}}]))
+    assert "alone is not enough" in text and "pip install" not in text
+    for letter, outcome in (("C", "other_error"), ("D", "passes"), ("B", "run_failed")):
+        assert judge.pair({"outcomes": {**suspect["outcomes"], letter: outcome}}) == "unclear"

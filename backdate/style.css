@@ -43,6 +43,7 @@ summary { cursor:pointer; font-weight:500; }
 .fields .wide { grid-column:1/-1; }
 textarea { min-height:150px; font:14px/1.5 ui-monospace,Consolas,monospace; resize:vertical; }
 .saved { list-style:none; margin:14px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:0 32px; }
+.saved button { display:flex; flex-direction:column; justify-content:flex-start; }
 .saved button { width:100%; height:100%; text-align:left; background:none; color:inherit; border:0; border-top:1px solid var(--line); border-radius:0; padding:14px 0; font-weight:400; }
 .saved button:hover b { text-decoration:underline; text-underline-offset:3px; }
 .saved b, .saved span { display:block; } .saved span { color:var(--soft); font-size:.95rem; }
@@ -52,7 +53,7 @@ textarea { min-height:150px; font:14px/1.5 ui-monospace,Consolas,monospace; resi
 .runs .matches i { background:var(--fail); } .runs .passes i { background:var(--pass); } .runs .other i { background:var(--soft); }
 .runs span:last-child { color:var(--soft); font-size:.95rem; }
 .banner { background:var(--marker); padding:10px 14px; margin:36px 0 0; max-width:none; }
-.banner button { padding:4px 12px; margin-left:8px; }
+.banner button { padding:4px 12px; margin:4px 0 4px 8px; }
 .line { list-style:none; margin:18px 0 0; padding:0; display:flex; flex-wrap:wrap; }
 .line li { flex:1 1 150px; border-top:4px solid var(--line); padding:10px 14px 10px 0; }
 .line .matches { border-color:var(--fail); } .line .passes { border-color:var(--pass); }

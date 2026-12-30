@@ -50,7 +50,7 @@ const $ = id => document.getElementById(id);
 const link = (url, text) => /^https?:\/\//.test(url) ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : text;
 const count = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
 const NAMES = { read: "Read the report", script: "Reproduce it", scout: "Find what changed", check: "Test before and after", hunt: "Search by date", edit: "Run your script" };
-const LABELS = { package: "Package", package_version: "Version", python_version: "Python", error_type: "Error", error_message: "Message", wrong_output: "Wrong output" };
+const LABELS = { package: "Package", package_version: "Version", python_version: "Python", error_type: "Error type", error_message: "Error", wrong_output: "Wrong output" };
 const WHAT = { matches: "Fails as reported", passes: "Passes", other_error: "Fails differently", run_failed: "Could not run", done: "Done" };
 const tone = outcome => outcome === "matches" || outcome === "passes" ? outcome : "other";
 const day = date => date.slice(0, 10);
@@ -60,7 +60,7 @@ const show = {
     const list = el("dl"), byHand = Object.values(s.facts).some(f => f && f.quote === "");
     for (const [key, label] of Object.entries(LABELS)) {
       const fact = s.facts[key];
-      if (!fact || (key === "error_message" && fact.quote && s.facts.error_type && fact.quote === s.facts.error_type.quote)) continue;
+      if (!fact || (key === "error_type" && fact.quote && s.facts.error_message && s.facts.error_message.quote.includes(fact.quote))) continue;
       const exact = key.startsWith("error") || key === "wrong_output";
       list.append(el("dt", {}, label), fact.quote ? el("dd", {}, exact ? null : `${fact.value}, from `, el("mark", { title: "Copied from the report" }, fact.quote)) : el("dd", {}, `${fact.value}, added by you`));
     }
@@ -135,23 +135,30 @@ function editor(s, signed) {
     el("p", { className: "note" }, "It runs without network access and must give the reported error by using the package. Then every check runs on it."), form));
 }
 
+// The old release only uncovers a second break, so the clean pair is the one among older packages.
+const stacked = x => x.outcomes.A === "matches" && x.outcomes.B === "other_error" && x.outcomes.C === "passes" && x.outcomes.D === "matches";
+
 function card(s, signed) {
-  const box = $("card"), cause = s.verdict.startsWith("Caused") && s.suspects.find(x => x.outcomes.A === "matches" && x.outcomes.B === "passes");
+  const box = $("card"), cause = s.verdict.startsWith("Caused") && s.suspects.find(x => x.outcomes.A === "matches" && (x.outcomes.B === "passes" || stacked(x)));
   box.replaceChildren(el("h2", { className: "verdict" }, s.verdict), el("p", {}, s.why),
     el("p", { className: "note" }, s.issue.url ? link(s.issue.url, `${s.issue.repo} #${s.issue.number}: ${s.issue.title}`) : `Pasted report: ${s.issue.title}`));
   if (s.reproduced) box.append(timeline(s, cause));
   for (const x of [...s.suspects].sort((a, b) => (b === cause) - (a === cause))) {
     if (!x.runs) continue;
-    const part = el("section", {}, el("h2", {}, `Same script, only ${x.package} changed`),
-      el("div", { className: "pair" }, run(`${x.package} ${x.old}`, x.outcomes.B, x.runs.B.log), run(`${x.package} ${x.new}`, x.outcomes.A, x.runs.A.log)));
+    const [old, now, shown] = stacked(x) ? ["C", "D", `, with the rest as of ${x.cross_date}`] : ["B", "A", ""];
+    const part = el("section", {}, el("h2", {}, `Same script, only ${x.package} changed${shown}`),
+      el("div", { className: "pair" }, run(`${x.package} ${x.old}`, x.outcomes[old], x.runs[old].log), run(`${x.package} ${x.new}`, x.outcomes[now], x.runs[now].log)));
     if (x.also_changed.length) part.append(el("p", {}, `Other packages had to change with it: ${x.also_changed.join("; ")}.`));
-    if (x.outcomes.C) {
+    if (stacked(x)) {
+      part.append(el("p", {}, "Among the packages in the report, the old release uncovers a second, different error:"),
+        runsList([[`${x.package} ${x.old}`, x.outcomes.B], [`${x.package} ${x.new}`, x.outcomes.A]]), el("details", {}, el("summary", {}, "The second error"), el("pre", {}, x.runs.B.log)));
+    } else if (x.outcomes.C) {
       const ran = !["C", "D"].some(k => x.outcomes[k] === "run_failed");
       part.append(ran ? el("p", {}, `Tested a second time with everything else as of ${x.cross_date}:`) : el("p", { className: "note" }, "A second test among older packages was not possible, because that older set cannot be installed."),
         ran ? runsList([[`${x.package} ${x.old}`, x.outcomes.C], [`${x.package} ${x.new}`, x.outcomes.D]]) : "");
     }
     part.append(x.quote ? el("p", {}, "What upstream says: ", el("mark", {}, x.quote), " ", link(x.url, x.title)) : el("p", {}, "Found by searching release dates. No page explaining the change was found. ", link(x.url, x.title)));
-    if (x === cause) part.append(el("p", {}, `Workaround, tested above: pip install "${x.package}==${x.old}"`));
+    if (x === cause && !stacked(x)) part.append(el("p", {}, `Workaround, tested above: pip install "${x.package}==${x.old}"`));
     box.append(part);
   }
   if (s.hunt && s.hunt.tried.length) box.append(el("section", {}, el("details", {}, el("summary", {}, `Dates searched: ${count(s.hunt.tried.length, "run")}`), runsList(s.hunt.tried.map(t => [`Dependencies as of ${day(t.date)}`, t.outcome])))));
