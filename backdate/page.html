@@ -6,50 +6,11 @@
 <title>Backdate: is this bug yours?</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
-<style>
-:root { --paper:#eef3f6; --sheet:#fff; --ink:#15233f; --soft:#52617c; --line:#c9d4dd; --fail:#a8231c; --pass:#0f6b4c; --marker:#ffe16b; }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif; }
-main { max-width:1040px; margin:0 auto; padding:56px 24px 96px; }
-h1 { font-size:clamp(2.2rem,6vw,3.9rem); line-height:1.03; letter-spacing:-.035em; font-weight:800; margin:0 0 18px; max-width:14ch; }
-h2 { font-size:1.3rem; letter-spacing:-.01em; margin:0 0 10px; }
-p { max-width:66ch; margin:0 0 12px; }
-a { color:inherit; text-underline-offset:3px; }
-.brand { font-weight:800; margin:0 0 44px; }
-form { display:flex; gap:10px; margin:28px 0 8px; flex-wrap:wrap; }
-label { flex-basis:100%; font-weight:500; }
-input { flex:1 1 320px; min-width:0; font:inherit; padding:13px 15px; border:2px solid var(--ink); border-radius:4px; background:var(--sheet); color:inherit; }
-button { font:inherit; font-weight:700; padding:13px 22px; border:2px solid var(--ink); border-radius:4px; background:var(--ink); color:#fff; cursor:pointer; }
-button:disabled { opacity:.5; cursor:default; }
-:focus-visible { outline:3px solid #2f6fed; outline-offset:2px; }
-.note { color:var(--soft); font-size:.95rem; }
-.problem { color:var(--fail); font-weight:500; }
-#steps { list-style:none; margin:36px 0 0; padding:0; }
-#steps > li { border-top:1px solid var(--line); padding:18px 0; display:grid; grid-template-columns:210px 1fr; gap:6px 28px; }
-#steps b { font-weight:700; }
-#steps li > div { min-width:0; }
-#steps li.now b::after { content:""; display:inline-block; width:.6em; height:.6em; margin-left:.6em; border-radius:50%; background:var(--ink); animation:beat 1s infinite alternate; }
-@keyframes beat { to { opacity:.15; } }
-@media (prefers-reduced-motion:reduce) { #steps li.now b::after { animation:none; } }
-dl { margin:0; display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; }
-dt { color:var(--soft); } dd { margin:0; min-width:0; overflow-wrap:anywhere; }
-mark { background:var(--marker); color:inherit; padding:1px 3px; }
-#card { background:var(--sheet); border:2px solid var(--ink); border-radius:4px; padding:32px; margin-top:28px; }
-#card h2.verdict { font-size:clamp(1.6rem,4vw,2.4rem); line-height:1.1; letter-spacing:-.025em; font-weight:800; }
-.pair { display:grid; grid-template-columns:1fr 1fr; margin:22px 0 10px; }
-.run { padding:16px 18px; min-width:0; color:#fff; }
-.run strong { display:block; font-size:1.35rem; line-height:1.2; overflow-wrap:anywhere; }
-.matches { background:var(--fail); } .passes { background:var(--pass); } .other { background:var(--soft); }
-.run pre { background:rgba(0,0,0,.24); }
-pre { margin:12px 0 0; padding:12px; max-height:230px; overflow:auto; font:13px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--paper); border-radius:3px; }
-section { margin-top:30px; }
-summary { cursor:pointer; font-weight:500; }
-@media (max-width:640px) { main { padding-top:32px; } #steps > li { grid-template-columns:1fr; } .pair { grid-template-columns:1fr; } #card { padding:22px 18px; } }
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
-<p class="brand">Backdate</p>
+<header><a class="brand" href="/">Backdate</a><nav><a href="/results">How often it is right</a></nav></header>
 <h1>Is this bug yours, or did something under you change?</h1>
 <p>Paste an issue from a Python project. Backdate reproduces it in a sandbox, then runs the same script before and after the release it suspects.</p>
 <form id="form">
@@ -58,9 +19,25 @@ summary { cursor:pointer; font-weight:500; }
   <button id="go">Check issue</button>
 </form>
 <p class="note">Takes one to three minutes. Nothing is posted to GitHub. Only the original report is read, not the comments.</p>
+<details id="paste">
+  <summary>Not on GitHub? Paste the report</summary>
+  <form id="textform">
+    <div class="fields" style="flex-basis:100%">
+      <label class="wide">Report, with the full error message<textarea id="text" required minlength="40" maxlength="30000"></textarea></label>
+      <label>Date it was written<input id="date" type="date" required></label>
+    </div>
+    <button>Check report</button>
+  </form>
+</details>
+<section id="saved" hidden>
+  <h2>See a finished check</h2>
+  <p class="note">Real issues, checked earlier. They open at once.</p>
+  <ul class="saved"></ul>
+</section>
+<p id="banner" class="banner" hidden></p>
+<ol id="steps"></ol>
 <p id="problem" class="problem" role="alert"></p>
-<ol id="steps" aria-live="polite"></ol>
-<div id="card" hidden></div>
+<div id="card" tabindex="-1" hidden></div>
 </main>
 <script>
 // Everything shown here comes from strangers, so it is only ever added as text.
@@ -72,93 +49,231 @@ const el = (tag, props = {}, ...kids) => {
 const $ = id => document.getElementById(id);
 const link = (url, text) => /^https?:\/\//.test(url) ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : text;
 const count = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
-const NAMES = { read: "Read the report", script: "Reproduce it", scout: "Find what changed", check: "Test before and after" };
+const NAMES = { read: "Read the report", script: "Reproduce it", scout: "Find what changed", check: "Test before and after", hunt: "Search by date", edit: "Run your script" };
 const LABELS = { package: "Package", package_version: "Version", python_version: "Python", error_type: "Error", error_message: "Message", wrong_output: "Wrong output" };
-const WHAT = { matches: "Fails as reported", passes: "Passes", other_error: "Fails differently", run_failed: "Could not run" };
+const WHAT = { matches: "Fails as reported", passes: "Passes", other_error: "Fails differently", run_failed: "Could not run", done: "Done" };
+const tone = outcome => outcome === "matches" || outcome === "passes" ? outcome : "other";
+const day = date => date.slice(0, 10);
 
 const show = {
   read(s) {
-    const list = el("dl");
+    const list = el("dl"), byHand = Object.values(s.facts).some(f => f && f.quote === "");
     for (const [key, label] of Object.entries(LABELS)) {
-      if (s.facts[key]) list.append(el("dt", {}, label), el("dd", {}, key.startsWith("error") || key === "wrong_output" ? null : `${s.facts[key].value}, from `, el("mark", { title: "Copied from the report" }, s.facts[key].quote)));
+      const fact = s.facts[key];
+      if (!fact) continue;
+      const exact = key.startsWith("error") || key === "wrong_output";
+      list.append(el("dt", {}, label), fact.quote ? el("dd", {}, exact ? null : `${fact.value}, from `, el("mark", { title: "Copied from the report" }, fact.quote)) : el("dd", {}, `${fact.value}, added by you`));
     }
     if (!s.facts.package && s.package) list.prepend(el("dt", {}, "Package"), el("dd", {}, `${s.package}, confirmed on PyPI`));
     const out = el("div", {}, list);
-    if (s.assumed.length) out.append(el("p", { className: "note" }, `Not in the report, so assumed: ${s.assumed.join("; ")}.`));
+    if (s.assumed.length && !s.missing.length) out.append(el("p", { className: "note" }, `Not in the report, so assumed: ${s.assumed.join("; ")}.`));
     if (s.missing.length) out.append(el("p", {}, `Missing: ${s.missing.join("; ")}.`));
     return out;
   },
   script(s) {
-    const out = el("div", {}, el("p", {}, s.reproduced ? `Same error as reported, on try ${s.attempts.length}.` : `Not reproduced in ${count(s.attempts.length, "try", "tries")}.`));
-    s.attempts.forEach((a, i) => out.append(el("details", {}, el("summary", {}, `Try ${i + 1}: ${a.why}`), el("pre", {}, a.script), a.run ? el("pre", {}, a.run.log || "No output") : null)));
+    const last = s.attempts.at(-1);
+    const out = el("div", {}, el("p", {}, s.reproduced ? `Same error as reported. Script ${last.by ? `by ${last.by}` : "found"}.` : `Not reproduced with ${count(s.attempts.length, "script")}.`));
+    s.attempts.forEach((a, i) => out.append(el("details", {}, el("summary", {}, `Script ${i + 1}: ${a.why}`), el("pre", {}, a.script || "None"), a.run ? el("pre", {}, a.run.log || "No output") : null)));
     return out;
   },
   scout(s) {
-    const out = el("div", {}, el("p", {}, s.suspects.length ? `${count(s.suspects.length, "release")} worth testing, from ${count(s.pages.length, "page")} Tavily found.` : `No upstream release is backed by the ${count(s.pages.length, "page")} Tavily found.`));
-    for (const x of s.suspects) out.append(el("p", {}, el("b", {}, `${x.package} ${x.new}`), `, released ${x.released.slice(0, 10)}. `, el("mark", {}, x.quote), " ", link(x.url, "Source")));
+    const out = el("div", {}, el("p", {}, s.suspects.length ? `${count(s.suspects.length, "release")} worth testing, from ${count(s.pages.length, "page")} Tavily found.` : `None of the ${count(s.pages.length, "page")} Tavily found backs an upstream release.`));
+    for (const x of s.suspects) out.append(el("p", {}, el("b", {}, `${x.package} ${x.new}`), `, released ${day(x.released)}. `, el("mark", {}, x.quote), " ", link(x.url, "Source")));
     return out;
   },
-  check(s) { return el("div", {}, el("p", {}, s.verdict + ".")); },
+  check(s) { return el("div", {}, el("p", {}, s.next === "hunt" ? "No release has been shown to cause it yet, so the release dates are searched next." : s.verdict + ".")); },
+  hunt(s) {
+    const h = s.hunt;
+    return el("div", {}, el("p", {}, h.found.length ? `Narrowed down to ${h.found.join(", ")} in ${count(h.tried.length, "run")}.` : h.from ? `The change lies between ${h.from} and ${h.to}.` : `The error is there in every older set that could be installed.`));
+  },
+  edit() { return el("div", {}, el("p", {}, "Your script gives the reported error.")); },
 };
 
 function run(title, outcome, log) {
-  const tone = outcome === "matches" || outcome === "passes" ? outcome : "other";
-  return el("div", { className: `run ${tone}` }, el("strong", {}, title), WHAT[outcome], el("pre", { tabIndex: 0 }, log || "No output"));
+  return el("div", { className: `run ${tone(outcome)}` }, el("strong", {}, title), WHAT[outcome], el("pre", { tabIndex: 0 }, log || "No output"));
 }
 
-function card(s) {
-  const box = $("card");
+function runsList(rows) {
+  return el("ul", { className: "runs" }, ...rows.map(([label, outcome]) => el("li", { className: tone(outcome) }, el("i"), el("span", {}, label), el("span", {}, WHAT[outcome]))));
+}
+
+function timeline(s, cause) {
+  const points = [[s.issue.created_at, "Report written", "matches"]];
+  if (s.package_released) points.push([s.package_released, `${s.package} ${s.attempts.at(-1).run.packages[s.package]} released`, ""]);
+  if (cause) points.push([cause.released, `${cause.package} ${cause.new} released`, "matches"]);
+  if (s.rollback && s.rollback.run && !cause) points.push([s.rollback.date, "Oldest dependencies tested", s.rollback.outcome]);
+  if (s.today && ["matches", "passes"].includes(s.today.outcome)) points.push([s.today.date, `Newest of everything: ${WHAT[s.today.outcome].toLowerCase()}`, s.today.outcome]);
+  points.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  return el("ol", { className: "line" }, ...points.map(([date, text, outcome]) => el("li", { className: outcome }, el("b", {}, day(date)), text)));
+}
+
+function button(text, action, quiet = true) {
+  return el("button", { type: "button", className: quiet ? "quiet" : "", onclick: action }, text);
+}
+
+function correct(s, open) {
+  const field = (name, label, value, wide) => el("label", { className: wide ? "wide" : "" }, label, el("input", { name, value: value || "", autocomplete: "off" }));
+  const exact = f => f && /^==[^,]+$/.test(f.value) ? f.value.slice(2) : "";
+  const form = el("form", {}, el("div", { className: "fields", style: "flex-basis:100%" },
+    field("package", "Package on PyPI", s.package), field("package_version", "Its version", exact(s.facts.package_version)),
+    field("python_version", "Python version, such as 3.11", s.facts.python_version && s.facts.python_version.value),
+    field("error", "Last line of the error", "", true)), button("Check again with this", null, false));
+  form.lastChild.type = "submit";
+  form.onsubmit = event => {
+    event.preventDefault();
+    const known = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+    begin({ ...(s.issue.url ? { url: s.issue.url } : { text: s.issue.body, date: day(s.issue.created_at) }), known });
+  };
+  return el("section", {}, el("details", { open }, el("summary", {}, open ? "Add what is missing" : "Read something wrong? Correct it"), el("p", { className: "note" }, "Leave a field empty to keep what the report says."), form));
+}
+
+function editor(s, signed) {
+  const area = el("textarea", { value: s.script || s.attempts.at(-1).script, maxLength: 10000, spellcheck: false, ariaLabel: "Script" });
+  const form = el("form", {}, area, el("button", {}, "Run my script"));
+  form.onsubmit = event => { event.preventDefault(); go("edit", { ...signed, script: area.value }); };
+  return el("section", {}, el("details", { open: !s.reproduced }, el("summary", {}, s.reproduced ? "Change the script and run it again" : "Know how to trigger it? Write the script yourself"),
+    el("p", { className: "note" }, "It runs without network access and must give the reported error by using the package. Then every check runs on it."), form));
+}
+
+function card(s, signed) {
+  const box = $("card"), cause = s.verdict.startsWith("Caused") && s.suspects.find(x => x.outcomes.A === "matches" && x.outcomes.B === "passes");
   box.replaceChildren(el("h2", { className: "verdict" }, s.verdict), el("p", {}, s.why),
-    el("p", { className: "note" }, link(s.issue.url, `${s.issue.repo} #${s.issue.number}: ${s.issue.title}`)));
-  for (const x of s.suspects) {
+    el("p", { className: "note" }, s.issue.url ? link(s.issue.url, `${s.issue.repo} #${s.issue.number}: ${s.issue.title}`) : `Pasted report: ${s.issue.title}`));
+  if (s.reproduced) box.append(timeline(s, cause));
+  for (const x of [...s.suspects].sort((a, b) => (b === cause) - (a === cause))) {
+    if (!x.runs) continue;
     const part = el("section", {}, el("h2", {}, `Same script, only ${x.package} changed`),
       el("div", { className: "pair" }, run(`${x.package} ${x.old}`, x.outcomes.B, x.runs.B.log), run(`${x.package} ${x.new}`, x.outcomes.A, x.runs.A.log)));
     if (x.also_changed.length) part.append(el("p", {}, `Other packages had to change with it: ${x.also_changed.join("; ")}.`));
-    part.append(el("p", {}, "What upstream says: ", el("mark", {}, x.quote), " ", link(x.url, x.title)));
+    if (x.outcomes.C) {
+      const ran = !["C", "D"].some(k => x.outcomes[k] === "run_failed");
+      part.append(ran ? el("p", {}, `Tested a second time with everything else as of ${x.cross_date}:`) : el("p", { className: "note" }, "A second test among older packages was not possible, because that older set cannot be installed."),
+        ran ? runsList([[`${x.package} ${x.old}`, x.outcomes.C], [`${x.package} ${x.new}`, x.outcomes.D]]) : "");
+    }
+    part.append(x.quote ? el("p", {}, "What upstream says: ", el("mark", {}, x.quote), " ", link(x.url, x.title)) : el("p", {}, "Found by searching release dates. No page explaining the change was found. ", link(x.url, x.title)));
+    if (x === cause) part.append(el("p", {}, `Workaround, tested above: pip install "${x.package}==${x.old}"`));
     box.append(part);
   }
-  if (s.rollback && s.rollback.run && !s.verdict.startsWith("Caused")) {
+  if (s.hunt && s.hunt.tried.length) box.append(el("section", {}, el("details", {}, el("summary", {}, `Dates searched: ${count(s.hunt.tried.length, "run")}`), runsList(s.hunt.tried.map(t => [`Dependencies as of ${day(t.date)}`, t.outcome])))));
+  if (s.rollback && s.rollback.run && !cause) {
     box.append(el("section", {}, el("h2", {}, "Every dependency rolled back"),
-      el("div", { className: "pair" }, run(`As of ${s.rollback.date}`, s.rollback.outcome, s.rollback.run.log), run(`As of ${s.issue.created_at.slice(0, 10)}, the report`, "matches", s.attempts.at(-1).run.log))));
+      el("div", { className: "pair" }, run(`As of ${s.rollback.date}`, s.rollback.outcome, s.rollback.run.log), run(`As of ${day(s.issue.created_at)}, the report`, "matches", s.attempts.at(-1).run.log))));
   }
+  const text = el("pre", { tabIndex: 0 }, s.reply), copied = button("Copy reply", async () => { await navigator.clipboard.writeText(s.reply); copied.textContent = "Copied"; });
+  box.append(el("section", {}, el("h2", {}, "Reply for the issue"), el("p", { className: "note" }, "Filled in by code from the runs above. Nothing is posted for you."), text,
+    el("div", { className: "actions" }, copied, button("Download all evidence", () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(s, null, 1)], { type: "application/json" }));
+      el("a", { href: url, download: `backdate-${s.package || "check"}-${s.issue.number || "pasted"}.json` }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }))));
   if (s.script) {
     const r = s.attempts.at(-1).run;
     box.append(el("section", {}, el("details", {}, el("summary", {}, "Script and environment"), el("pre", {}, s.script),
       el("pre", {}, `Python ${r.python}\nPackages as of ${r.cutoff}\n` + Object.entries(r.packages).map(p => p.join("==")).join("\n")))));
   }
+  if (signed) {
+    if (!s.missing.length && s.modules) box.append(editor(s, signed));
+    box.append(correct(s, s.missing.length > 0));
+  }
   const models = [...new Set(s.usage.map(u => `${u.model} on ${u.provider}`))].join(", ");
-  box.append(el("section", {}, el("p", { className: "note" }, `The verdict was decided by code from the runs above, not by a model. Models used to read, search and write the script: ${models}.`)));
+  box.append(el("section", {}, el("p", { className: "note" }, `The verdict was decided by code from the runs above, not by a model. ${count(s.sandboxes, "sandbox run")}, ${s.seconds} seconds, $${s.cost.toFixed(4)} for models. Models: ${models}.`)));
   box.hidden = false;
 }
 
-async function post(step, body) {
+async function post(step, body, onRun) {
   const reply = await fetch(`/api/${step}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const data = await reply.json().catch(() => ({}));
-  if (!reply.ok) throw new Error(data.error || "The server did not answer. Try again.");
-  return data;
+  if (!(reply.headers.get("content-type") || "").includes("ndjson")) {
+    const data = await reply.json().catch(() => ({}));
+    if (!reply.ok || !data.state) throw new Error(data.error || "The server did not answer. Try again.");
+    return data;
+  }
+  let rest = "", done;
+  const reader = reply.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) {
+    const { value, done: ended } = await reader.read();
+    if (ended) break;
+    const lines = (rest + value).split("\n");
+    rest = lines.pop();
+    for (const line of lines.map(l => JSON.parse(l))) {
+      if (line.error) throw new Error(line.error);
+      if (line.state) done = line; else onRun(line);
+    }
+  }
+  if (!done) throw new Error("The connection was cut before the check finished. Try again.");
+  return done;
 }
 
-$("form").addEventListener("submit", async event => {
-  event.preventDefault();
-  $("steps").replaceChildren(); $("card").hidden = true; $("problem").textContent = ""; $("go").disabled = true;
-  let step = "read", body = { url: $("url").value.trim() }, row;
+let busy = false;
+async function go(step, body) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  $("problem").textContent = "";
+  $("card").hidden = true;
+  let row, clock;
   try {
     while (step !== "done") {
-      row = el("li", { className: "now" }, el("b", {}, NAMES[step]), el("div", { className: "note" }, "Working on it"));
+      const began = Date.now(), wait = el("p", { className: "note" }, "Working on it"), list = el("ul", { className: "runs" }), rows = {};
+      clock = setInterval(() => wait.textContent = `Working on it, ${Math.round((Date.now() - began) / 1000)} seconds`, 1000);
+      row = el("li", { className: "now" }, el("b", {}, NAMES[step]), el("div", {}, wait, list));
       $("steps").append(row);
-      body = await post(step, body);
-      const state = JSON.parse(body.state);
+      row.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+      const signed = await post(step, body, event => {
+        if (event.label) { rows[event.run] = el("li", {}, el("i"), el("span", {}, event.label), el("span", {}, "Running")); list.append(rows[event.run]); return; }
+        const item = rows[event.run];
+        item.className = tone(event.ended);
+        item.lastChild.textContent = `${WHAT[event.ended]}, ${Math.round(event.seconds)} s`;
+      });
+      clearInterval(clock);
+      const state = JSON.parse(signed.state), result = show[step](state);
+      if (list.children.length) result.append(el("details", {}, el("summary", {}, count(list.children.length, "sandbox run")), list));
       row.className = "";
-      row.lastChild.replaceWith(show[step](state));
-      if (state.next === "done") card(state);
+      row.lastChild.replaceWith(result);
+      body = signed;
       step = state.next;
+      if (step === "done") { card(state, signed); $("card").focus({ preventScroll: true }); $("card").scrollIntoView({ block: "start" }); }
     }
   } catch (error) {
     if (row) row.remove();
-    $("problem").textContent = error.message;
+    $("problem").textContent = error instanceof TypeError ? "The connection failed. Check your network and try again." : error.message;
+    if ($("card").childElementCount && step === "edit") $("card").hidden = false;
   }
-  $("go").disabled = false;
-});
+  clearInterval(clock);
+  document.querySelectorAll("button").forEach(b => b.disabled = false);
+  busy = false;
+}
+
+function begin(start) {
+  $("steps").replaceChildren(); $("card").replaceChildren(); $("banner").hidden = true;
+  return go("read", start);
+}
+$("form").addEventListener("submit", event => { event.preventDefault(); begin({ url: $("url").value.trim() }); });
+$("textform").addEventListener("submit", event => { event.preventDefault(); begin({ text: $("text").value, date: $("date").value }); });
+$("date").max = new Date().toISOString().slice(0, 10);
+
+async function openSaved(name) {
+  if (busy) return;
+  const reply = await fetch(`/api/saved/${encodeURIComponent(name)}`);
+  if (!reply.ok) { $("problem").textContent = "That saved check could not be opened."; return; }
+  const s = await reply.json();
+  $("problem").textContent = "";
+  $("steps").replaceChildren(...["read", ...(s.missing.length ? [] : ["script"]), ...(s.reproduced && s.pages ? ["scout"] : []), "check", ...(s.hunt ? ["hunt"] : [])]
+    .map(step => el("li", {}, el("b", {}, NAMES[step]), show[step](s))));
+  $("banner").replaceChildren(`Saved check from ${s.finished}. Nothing is running now.`, button("Run it live", () => { $("url").value = s.issue.url; begin({ url: s.issue.url }); }));
+  $("banner").hidden = false;
+  card(s);
+  history.replaceState(null, "", `#${name}`);
+  $("banner").scrollIntoView({ block: "start" });
+}
+fetch("/api/saved").then(r => r.json()).then(list => {
+  if (!list.length) return;
+  $("saved").querySelector("ul").append(...list.map(s => {
+    const b = el("button", { type: "button", onclick: () => openSaved(s.name) }, el("b", {}, s.verdict), el("span", {}, `${s.issue.repo} #${s.issue.number}: ${s.issue.title}`));
+    return el("li", {}, b);
+  }));
+  $("saved").hidden = false;
+  if (list.some(s => `#${s.name}` === location.hash)) openSaved(location.hash.slice(1));
+}).catch(() => {});
 </script>
 </body>
 </html>

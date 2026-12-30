@@ -1,6 +1,7 @@
 """Step 1. GitHub issue link to facts, each backed by the reporter's own words."""
 import os
 import re
+from datetime import datetime, timedelta, timezone
 
 import httpx
 from packaging.requirements import InvalidRequirement, Requirement
@@ -67,6 +68,21 @@ def fetch(url):
             "body": issue["body"] or "", "created_at": issue["created_at"], "url": issue["html_url"]}
 
 
+def pasted(text, date):
+    """The same shape as a fetched issue, for a report that is not on GitHub. `date` is when it was written, YYYY-MM-DD."""
+    try:
+        written = datetime.fromisoformat(date).replace(hour=23, minute=59, tzinfo=timezone.utc)
+    except ValueError:
+        raise UserError("Give the date of the report as YYYY-MM-DD.")
+    now = datetime.now(timezone.utc)
+    if not datetime(2015, 1, 1, tzinfo=timezone.utc) < written < now + timedelta(days=2):
+        raise UserError("The date of the report must be between 2015 and today.")
+    if len(text.strip()) < 40:
+        raise UserError("Paste the whole report, including the error message.")
+    return {"repo": "", "number": None, "title": text.strip().splitlines()[0][:120], "body": text.strip(),
+            "created_at": min(written, now).strftime("%Y-%m-%dT%H:%M:%SZ"), "url": ""}
+
+
 def squash(text):
     return re.sub(r"\s+", " ", text).strip()
 
@@ -111,10 +127,10 @@ def default_python(created_at):
 
 def find_package(repo, guess, quoted_fact):
     """The PyPI name. Best evidence is a PyPI page that links to this repository, then the reporter's words, then the repository name."""
-    name = repo.split("/")[1]
+    name = repo.split("/")[-1]
     options = [guess, name, re.sub(r"^(python|py)[-_.]|[-_.](python|py)$", "", name, flags=re.I)]
     options = [canonicalize_name(n) for n in options if re.fullmatch(r"[\w.-]+", n) and pypi.releases(n)]
-    linked = [n for n in options if pypi.links_to(n, repo)]
+    linked = [n for n in options if repo and pypi.links_to(n, repo)]
     if linked:
         return linked[0]
     if quoted_fact and canonicalize_name(guess) in options:

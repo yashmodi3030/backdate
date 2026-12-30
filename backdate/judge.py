@@ -131,8 +131,8 @@ def verdict(missing, reproduced, suspects, rollback=None):
     if rollback and rollback["outcome"] == "no_dependencies":
         return NOT_UPSTREAM, "The error is real, and this package installs no other packages that could have caused it."
     if rollback and rollback["outcome"] == "matches":
-        return NOT_UPSTREAM, (f"The error also appears with every dependency as it was on {rollback['date']}, when the reported "
-                              "version came out. Anything released before that date is not ruled out.")
+        return NOT_UPSTREAM, (f"The error also appears with every dependency as it was on {rollback['date']}. "
+                              "Anything released before that date is not ruled out.")
     if rollback and rollback["outcome"] == "passes":
         return INCONCLUSIVE, (f"The error goes away with dependencies as they were on {rollback['date']}, so something released "
                               "since then matters, but we could not name it.")

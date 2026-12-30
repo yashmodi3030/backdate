@@ -184,7 +184,7 @@ def test_a_repaired_script_reruns_everything(monkeypatch):
              "suspects": [{"package": "httpx", "new": "0.28.0", "old": "0.27.2", "released": "2024-11-28T14:00:00Z", "quote": "", "url": ""}]}
     result = check.check(state, [], run=fake)
     assert result["verdict"] == judge.UPSTREAM and result["script"] == "fixed" and result["repaired"]
-    assert calls == ["typo"] * 3 + ["worse"] * 3 + ["fixed"] * 5  # before, after, today; then the two cross-check runs
+    assert calls == ["typo"] * 3 + ["worse"] * 4 + ["fixed"] * 5  # before, after, today; the refused one also ran alone; then the cross-check
 
 
 def test_strangers_cannot_close_the_data_tag():
@@ -314,3 +314,90 @@ def test_simple_script_is_used_before_any_model(monkeypatch):
              "requirements": ["openai"], "package": "openai"}
     done = script.write(state, [], run=fake)
     assert done["reproduced"] and done["script"] == "import openai\n" and len(done["attempts"]) == 1
+
+
+def test_a_script_that_breaks_only_in_the_rollback_is_repaired(monkeypatch):
+    monkeypatch.setattr("backdate.pypi.releases", lambda name: {"1": "2024-01-01T00:00:00Z"} if name == "openai" else {})
+    monkeypatch.setattr("backdate.script.repair", lambda *a: "fixed")
+
+    def fake(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
+        if cutoff == "2024-11-30T00:00:00Z":
+            return ran(SAME, 1, {"openai": "1", "httpx": "2"})
+        return ran("", 0, {"openai": "1", "httpx": "1"}) if script == "fixed" else ran(TRACE.format("OSError: no network"), 1, {"openai": "1", "httpx": "1"})
+
+    state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "s", "modules": ["openai"], "facts": FACTS,
+             "requirements": ["openai"], "issue": {"created_at": "2024-11-30T00:00:00Z"}, "suspects": [],
+             "attempts": [{"run": ran(SAME, 1, {"openai": "1", "httpx": "2"})}]}
+    done = check.check(state, [], run=fake)
+    assert done["repaired"] and done["rollback"]["outcome"] == "passes" and check.worth_hunting({**state, **done})
+
+
+def test_cross_check_falls_back_to_the_rollback_date():
+    def fake(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
+        if cutoff < "2024-02-01":
+            return dict(ran("no such version", None, {}), status="install_failed")
+        old = "httpx==1" in requirements
+        return ran("" if old else SAME, int(not old), {"openai": "1"})
+
+    s = {"package": "httpx", "old": "1", "new": "2", "released": "2024-01-01T00:00:00Z", "runs": {}, "outcomes": {}}
+    state = {"package": "openai", "python": "3.11", "script": "s", "modules": ["openai"], "facts": FACTS, "issue": {"created_at": "2024-11-30T00:00:00Z"}}
+    check.cross_check(state, s, ["openai==1"], fake, {"cutoff": "2024-05-01T00:00:00Z"})
+    assert s["outcomes"] == {"C": "passes", "D": "matches"} and s["cross_date"] == "2024-05-01"
+
+
+def test_pasted_reports():
+    issue = read.pasted("Crash on import\nTypeError: x() missing argument, seen today in prod", "2024-05-01")
+    assert issue["created_at"] == "2024-05-01T23:59:00Z" and issue["title"] == "Crash on import"
+    for text, date in (("short", "2024-05-01"), ("x" * 50, "yesterday"), ("x" * 50, "2199-01-01")):
+        with pytest.raises(read.UserError):
+            read.pasted(text, date)
+
+
+def test_what_the_visitor_adds(monkeypatch):
+    monkeypatch.setattr("backdate.pypi.releases", lambda name: {"1.2": "2024-01-01T00:00:00Z"} if name == "good" else {})
+    facts = read.Facts()
+    read.add_known(facts, read.Known(package="good", package_version="v1.2", python_version="3.11", error="Traceback\n  x\nfoo.BarError: bad thing"))
+    assert (facts.package.value, facts.package_version.value, facts.error_type.value, facts.error_message.value) == ("good", "==1.2", "BarError", "bad thing")
+    for bad in ({"package": "no-such"}, {"package": "a b; rm"}, {"python_version": "2.7"}, {"package_version": "9.9"}):
+        with pytest.raises(read.UserError):
+            read.add_known(read.Facts(package=read.Fact(value="good", quote="")), read.Known(**bad))
+
+
+def lines(reply):
+    return [json.loads(line) for line in reply.text.splitlines()]
+
+
+def test_progress_is_streamed_and_errors_travel_inside_it(web, monkeypatch):
+    monkeypatch.setattr("backdate.runner.run", lambda *a, **k: dict(ran(SAME, 1, {"openai": "1"}), seconds=1.5))
+
+    def write(state, usage, run):
+        run("3.11", ["openai"], "2024-01-01T00:00:00Z", "s", label="Script by x")
+        return {"reproduced": True, "modules": ["openai"], "attempts": []}
+
+    monkeypatch.setattr("backdate.script.write", write)
+    state = {"next": "script", "facts": FACTS, "modules": ["openai"], "usage": [], "sandboxes": 0}
+    got = lines(web.post("/api/script", json=main.seal(state)))
+    assert got[0]["label"] == "Script by x" and got[1]["ended"] == "matches" and got[1]["run"] == got[0]["run"]
+    after = json.loads(got[2]["state"])
+    assert after["next"] == "scout" and after["sandboxes"] == 1
+    monkeypatch.setattr("backdate.script.write", lambda *a, **k: 1 / 0)
+    assert "error" in lines(web.post("/api/script", json=main.seal(state)))[-1]
+
+
+def test_an_edited_script_must_show_the_error(web, monkeypatch):
+    state = {"next": "done", "missing": [], "facts": FACTS, "modules": ["openai"], "usage": [], "sandboxes": 0, "python": "3.11", "suspects": [],
+             "requirements": ["openai"], "issue": {"created_at": "2024-01-01T00:00:00Z"}, "attempts": [], "rollback": {"outcome": "matches"}}
+    log, code = "", 0
+    monkeypatch.setattr("backdate.runner.run", lambda *a, **k: dict(ran(log, code, {"openai": "1"}), seconds=1))
+    send = lambda text: web.post("/api/edit", json=dict(main.seal(state), script=text))
+    assert send("raise TypeError('x')").status_code == 400
+    assert "did not give" in lines(send("import openai"))[-1]["error"]
+    log, code = SAME, 1
+    after = json.loads(lines(send("import openai"))[-1]["state"])
+    assert after["next"] == "scout" and after["reproduced"] and "rollback" not in after
+
+
+def test_saved_runs_cannot_reach_other_files(web):
+    assert web.get("/api/saved").status_code == 200
+    assert web.get("/api/saved/..%2F..%2Fmain").status_code in (400, 404)
+    assert web.get("/api/saved/nothing").status_code == 400

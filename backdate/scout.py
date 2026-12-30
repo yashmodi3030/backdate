@@ -63,7 +63,7 @@ def search(query, avoid):
     reply.raise_for_status()
     # The report's own repository could simply contain the answer, so it is left out.
     return [{"url": r["url"], "title": r["title"], "text": r["content"]} for r in reply.json()["results"]
-            if avoid.lower() not in r["url"].lower()]
+            if not avoid or avoid.lower() not in r["url"].lower()]
 
 
 def confirm(suspect, state, installed, pages):

@@ -69,29 +69,44 @@ def run_all(state, exact, base, run, known=(None, None)):
     return suspects, rolled.result(), today.result()
 
 
-def cross_check(state, suspect, exact, run):
-    """The same two versions again, in a second environment: everything else as it was just before the suspect came out."""
-    day, reported = stamp(suspect["released"], seconds=-1), state["issue"]["created_at"]
+def cross_check(state, suspect, exact, run, rollback):
+    """The same two versions again in a second environment, where everything else is older.
+
+    First choice is the day before the suspect came out. If that old set cannot be installed, the rollback date."""
+    reported = state["issue"]["created_at"]
     # The two packages being compared may be newer than that day. Everything else may not.
     free = {state["package"]: reported, suspect["package"]: reported}
+    days = [stamp(suspect["released"], seconds=-1)]
+    if (rollback or {}).get("cutoff", reported) < reported:
+        days.append(rollback["cutoff"])
+    for day in days:
+        def one(version):
+            return run(state["python"], pinned(exact[:1], suspect["package"], version), day, state["script"], package_cutoffs=free,
+                       label=f"{suspect['package']} {version}, rest as of {day[:10]}")
 
-    def one(version):
-        return run(state["python"], pinned(exact[:1], suspect["package"], version), day, state["script"], package_cutoffs=free,
-                   label=f"{suspect['package']} {version}, rest as of {day[:10]}")
-
-    with ThreadPoolExecutor(2) as pool:
-        old, new = pool.map(one, (suspect["old"], suspect["new"]))
-    suspect["runs"].update(C=old, D=new)
-    suspect["outcomes"].update({k: judge.outcome(suspect["runs"][k], state["facts"], state["modules"], state["script"]) for k in "CD"})
-    suspect["cross_date"] = day[:10]
+        with ThreadPoolExecutor(2) as pool:
+            old, new = pool.map(one, (suspect["old"], suspect["new"]))
+        suspect["runs"].update(C=old, D=new)
+        suspect["outcomes"].update({k: judge.outcome(suspect["runs"][k], state["facts"], state["modules"], state["script"]) for k in "CD"})
+        suspect["cross_date"] = day[:10]
+        if "run_failed" not in (suspect["outcomes"]["C"], suspect["outcomes"]["D"]):
+            break
 
 
-def broken_script_logs(suspects):
+def broken_script_logs(suspects, rollback=None, reported_log=""):
     """(log with the reported error, log of a healthy install where the script failed for a reason of its own), or None."""
     if any(judge.pair(s) == "cause" for s in suspects):
         return None
-    return next(((s["runs"]["A"]["log"], s["runs"]["B"]["log"]) for s in suspects
-                 if s["outcomes"]["A"] == "matches" and s["outcomes"]["B"] == "other_error"), None)
+    found = next(((s["runs"]["A"]["log"], s["runs"]["B"]["log"]) for s in suspects
+                  if s["outcomes"]["A"] == "matches" and s["outcomes"]["B"] == "other_error"), None)
+    if not found and (rollback or {}).get("outcome") == "other_error":
+        return reported_log, rollback["run"]["log"]
+    return found
+
+
+def still_fails(state, exact, run):
+    result = run(state["python"], exact, state["issue"]["created_at"], state["script"], optional=exact[1:], label="Corrected script")
+    return judge.outcome(result, state["facts"], state["modules"], state["script"]) == "matches"
 
 
 def check(state, usage, model=None, run=runner.run):
@@ -102,20 +117,20 @@ def check(state, usage, model=None, run=runner.run):
         suspects, rollback, today = run_all(state, exact, base, run, (state.get("rollback"), state.get("today")))
         refused = ""
         for _ in range(REPAIRS):
-            logs = broken_script_logs(suspects)
+            logs = broken_script_logs(suspects, rollback, base["log"])
             better = script.repair(state, *logs, usage, model, refused) if logs else None
             if not better:
                 break
             # A new script proves nothing about the old runs, so every run is done again.
             tried = dict(state, script=better)
             again = run_all(tried, exact, base, run)
-            if any(s["outcomes"]["A"] == "matches" for s in again[0]):
+            if any(s["outcomes"]["A"] == "matches" for s in again[0]) or still_fails(tried, exact, run):
                 repaired, state, (suspects, rollback, today) = True, tried, again
             else:
                 refused = better  # it no longer shows the reported bug, so the earlier script and runs stand
         causes = [s for s in suspects if judge.pair(s) == "cause"]
         if len(causes) == 1:
-            cross_check(state, causes[0], exact, run)
+            cross_check(state, causes[0], exact, run, rollback)
     name, why = judge.verdict(state["missing"], state.get("reproduced"), suspects, rollback)
     released = pypi.releases(state["package"]).get(base["packages"][state["package"]]) if state.get("reproduced") else None
     return {"suspects": suspects, "rollback": rollback, "today": today, "script": state.get("script"), "repaired": repaired,
