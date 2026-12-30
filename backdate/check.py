@@ -19,7 +19,8 @@ def roll_back(state, exact, base, run):
     if not uploaded:
         return None
     day = (datetime.fromisoformat(uploaded) + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    result = run(state["python"], exact, min(day, state["issue"]["created_at"]), state["script"], optional=exact[1:])
+    day = min(day, state["issue"]["created_at"])
+    result = run(state["python"], exact, day, state["script"], optional=exact[1:])
     return {"outcome": judge.outcome(result, state["facts"], state["package"]), "date": day[:10], "run": result}
 
 

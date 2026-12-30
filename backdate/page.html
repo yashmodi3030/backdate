@@ -80,9 +80,9 @@ const show = {
   read(s) {
     const list = el("dl");
     for (const [key, label] of Object.entries(LABELS)) {
-      if (s.facts[key]) list.append(el("dt", {}, label), el("dd", {}, el("mark", { title: "Copied from the report" }, s.facts[key].quote)));
+      if (s.facts[key]) list.append(el("dt", {}, label), el("dd", {}, key.startsWith("error") || key === "wrong_output" ? null : `${s.facts[key].value}, from `, el("mark", { title: "Copied from the report" }, s.facts[key].quote)));
     }
-    if (!s.facts.package && s.package) list.prepend(el("dt", {}, "Package"), el("dd", {}, `${s.package}, from the repository name`));
+    if (!s.facts.package && s.package) list.prepend(el("dt", {}, "Package"), el("dd", {}, `${s.package}, confirmed on PyPI`));
     const out = el("div", {}, list);
     if (s.assumed.length) out.append(el("p", { className: "note" }, `Not in the report, so assumed: ${s.assumed.join("; ")}.`));
     if (s.missing.length) out.append(el("p", {}, `Missing: ${s.missing.join("; ")}.`));
@@ -117,7 +117,7 @@ function card(s) {
     part.append(el("p", {}, "What upstream says: ", el("mark", {}, x.quote), " ", link(x.url, x.title)));
     box.append(part);
   }
-  if (s.rollback && s.rollback.run) {
+  if (s.rollback && s.rollback.run && !s.verdict.startsWith("Caused")) {
     box.append(el("section", {}, el("h2", {}, "Every dependency rolled back"),
       el("div", { className: "pair" }, run(`As of ${s.rollback.date}`, s.rollback.outcome, s.rollback.run.log), run(`As of ${s.issue.created_at.slice(0, 10)}, the report`, "matches", s.attempts.at(-1).run.log))));
   }

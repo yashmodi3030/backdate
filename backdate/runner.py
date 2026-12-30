@@ -1,9 +1,10 @@
 """Runs one script in one throwaway sandbox. Every environment gets its own, so runs cannot affect each other."""
+import random
 import re
 import time
 
 from vercel.sandbox import sync as sandbox
-from vercel.sandbox.sync import NetworkPolicy
+from vercel.sandbox.sync import NetworkPolicy, SandboxApiError, SandboxResources
 
 # PyPI for packages, the rest only to download older Python versions.
 INSTALL_HOSTS = [
@@ -17,6 +18,19 @@ RUN_SECONDS = 60
 LOG_CHARS = 6000
 # Wide, plain tracebacks: some command line tools draw boxes that cut messages in half.
 SCRIPT_ENV = {"COLUMNS": "1000", "NO_COLOR": "1", "TERM": "dumb", "TYPER_STANDARD_TRACEBACK": "1", "_TYPER_STANDARD_TRACEBACK": "1"}
+
+
+def create(policy):
+    """A new sandbox. The free plan starts only so many a minute, so wait for a turn."""
+    give_up = time.time() + 60
+    while True:
+        try:
+            return sandbox.create_sandbox(execution_time_limit=240, persistent=False, network_policy=policy,
+                                          resources=SandboxResources(vcpus=1))
+        except SandboxApiError as e:
+            if e.status_code != 429 or time.time() > give_up:
+                raise
+            time.sleep(2 + random.random() * 3)
 
 
 def install_args(requirements, cutoff, package_cutoffs=None):
@@ -42,7 +56,7 @@ def run(python, requirements, cutoff, script=None, package_cutoffs=None, optiona
               "package_cutoffs": package_cutoffs or {}, "status": "install_failed",
               "exit_code": None, "log": "", "packages": {}}
     policy = NetworkPolicy.custom({host: () for host in INSTALL_HOSTS})
-    with sandbox.create_sandbox(execution_time_limit=240, persistent=False, network_policy=policy) as box:
+    with create(policy) as box:
         def cmd(*args, seconds=RUN_SECONDS, env=None):
             return box.run_command(args[0], list(args[1:]), capture_output=True, kill_after=seconds, env=env)
 
