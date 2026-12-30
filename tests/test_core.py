@@ -416,3 +416,34 @@ def test_the_working_thread_sees_the_request_context():
 
     list(main.Watcher({}).stream(step))
     assert seen == ["kept"]
+
+
+def test_grades():
+    from evals.run import grade
+    row = lambda **k: {"false_blame": False, "right_package": False, "error": None, **k}
+    assert grade(row(label="upstream", truth=1, said="upstream", right_package=True)) == "right"
+    assert grade(row(label="upstream", truth=1, said="not_upstream")) == "wrong"
+    assert grade(row(label="upstream", truth=1, said="inconclusive")) == "no answer"
+    assert grade(row(label="own_bug", truth=None, said="upstream", false_blame=True)) == "wrong"
+    assert grade(row(label="own_bug", truth=None, said="not_reproduced")) == "no answer"
+    assert grade(row(label="unclear", truth=None, said="not_reproduced")) == "right"
+
+
+def test_a_renamed_package_and_an_old_python(monkeypatch):
+    versions = {"pypdf": ["3.1.0"], "pypdf2": ["3.0.1"]}
+    monkeypatch.setattr("backdate.pypi.releases", lambda n: dict.fromkeys(versions.get(n.lower(), []), "2023-01-01"))
+    monkeypatch.setattr("backdate.pypi.exists", lambda n, v: v in versions.get(n.lower(), []))
+    monkeypatch.setattr("backdate.pypi.links_to", lambda n, r: n == "pypdf")
+    fact = lambda v, q: read.Fact(value=v, quote=q)
+
+    def ask(step, system, user, schema, usage, model):
+        return read.Facts(package=fact("PyPDF2", "PyPDF2"), package_version=fact("==" + version, version), python_version=fact("3.6", "3.6"), error_type=fact("KeyError", "KeyError"))
+
+    monkeypatch.setattr("backdate.llm.ask", ask)
+    issue = {"repo": "py-pdf/pypdf", "title": "KeyError", "body": "PyPDF2 3.0.1 9.9 python 3.6", "created_at": "2023-02-01T00:00:00Z"}
+    version = "3.0.1"
+    got = read.read(issue, [])
+    assert got["package"] == "pypdf2" and got["requirements"] == ["pypdf2==3.0.1"] and got["python"] == "3.8" and len(got["assumed"]) == 2
+    version = "9.9"
+    got = read.read(issue, [])
+    assert got["package"] == "pypdf" and got["requirements"] == ["pypdf"]

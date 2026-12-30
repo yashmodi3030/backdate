@@ -60,7 +60,7 @@ const show = {
     const list = el("dl"), byHand = Object.values(s.facts).some(f => f && f.quote === "");
     for (const [key, label] of Object.entries(LABELS)) {
       const fact = s.facts[key];
-      if (!fact) continue;
+      if (!fact || (key === "error_message" && fact.quote && s.facts.error_type && fact.quote === s.facts.error_type.quote)) continue;
       const exact = key.startsWith("error") || key === "wrong_output";
       list.append(el("dt", {}, label), fact.quote ? el("dd", {}, exact ? null : `${fact.value}, from `, el("mark", { title: "Copied from the report" }, fact.quote)) : el("dd", {}, `${fact.value}, added by you`));
     }
@@ -178,6 +178,7 @@ function card(s, signed) {
   const models = [...new Set(s.usage.map(u => `${u.model} on ${u.provider}`))].join(", ");
   box.append(el("section", {}, el("p", { className: "note" }, `The verdict was decided by code from the runs above, not by a model. ${count(s.sandboxes, "sandbox run")}, ${s.seconds} seconds, $${s.cost.toFixed(4)} for models. Models: ${models}.`)));
   box.hidden = false;
+  box.querySelectorAll(".run pre").forEach(p => p.scrollTop = p.scrollHeight);  // the error is on the last line
 }
 
 async function post(step, body, onRun) {

@@ -12,6 +12,7 @@ from . import llm, pypi
 
 LINK = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+)/issues/(\d+)/?(?:[?#].*)?")
 BODY_CHARS = 20000
+OLDEST_PYTHON = 8  # the oldest one uv can still download
 
 
 class UserError(Exception):
@@ -184,6 +185,21 @@ def read(issue, usage, model=None, known=None):
     if known:
         add_known(facts, known)
     package = facts.package.value if known and known.package else find_package(issue["repo"], guess, facts.package)
+    notes, exact = [], facts.package_version and re.fullmatch(r"==\s*([\w.+!-]+)", facts.package_version.value)
+    if package and exact and not pypi.exists(package, exact[1]):
+        # Projects get renamed. The version tells which of the names in the report was really installed.
+        named = [guess, *(re.split(r"[^\w.-]", f.value)[0] for f in facts.other_packages)]
+        other = next((canonicalize_name(n) for n in named if re.fullmatch(r"[\w.-]+", n) and pypi.exists(n, exact[1])), None)
+        if other:
+            notes.append(f"{other}, because {package} has no release {exact[1]}")
+            package = other
+        else:
+            notes.append(f"the newest {package} on the report date, because {exact[1]} is not on PyPI")
+            facts.package_version = None
+    python = facts.python_version.value if facts.python_version else default_python(issue["created_at"])
+    if int(python.split(".")[1]) < OLDEST_PYTHON:
+        notes.append(f"Python 3.{OLDEST_PYTHON}, because {python} can no longer be installed")
+        python = f"3.{OLDEST_PYTHON}"
     missing = []
     if not package:
         missing.append("the name of the package on PyPI")
@@ -195,8 +211,8 @@ def read(issue, usage, model=None, known=None):
     return {
         "facts": facts.model_dump(), "dropped": dropped, "missing": missing, "package": package,
         "requirements": [pinned or package, *others] if package else [],
-        "python": facts.python_version.value if facts.python_version else default_python(issue["created_at"]),
+        "python": python,
         "assumed": [text for text, known in (
-            ("package version: the newest on the report date", pinned),
-            ("Python version", facts.python_version)) if not known],
+            ("package version: the newest on the report date", pinned or notes),
+            ("Python version", facts.python_version)) if not known] + notes,
     }

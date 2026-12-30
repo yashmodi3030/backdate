@@ -69,6 +69,16 @@ def pipeline(name, variant, usage, count):
     return state
 
 
+def grade(row):
+    """right, wrong, or no answer. Saying "not reproduced" or "inconclusive" is never counted as right for a report with a known cause."""
+    if row["false_blame"] or (row["truth"] and row["said"] == "not_upstream"):
+        return "wrong"
+    if row["right_package"] or (row["label"] == "own_bug" and row["said"] == "not_upstream"):
+        return "right"
+    # A user mistake, or a report nobody could settle: the only wrong answer is to blame a release.
+    return "right" if row["label"] in ("usage_error", "unclear") and not row["error"] else "no answer"
+
+
 def one(name, variant):
     case, usage, count, started = CASES[name], [], [], time.time()
     row = {"case": name, "issue": case["issue"], "label": case["label"], "truth": case["cause"], "said": "error", "cause": None, "error": None}
@@ -95,9 +105,8 @@ def one(name, variant):
     row["false_blame"] = row["said"] == "upstream" and (not truth or row["cause"][0] != truth[0])
     row["right_package"] = bool(truth and row["cause"] and row["cause"][0] == truth[0])
     row["right_release"] = bool(row["right_package"] and row["cause"][1] == truth[2])
-    # For a report nobody could settle, any answer that blames no release is right.
-    row["right"] = row["right_package"] if truth else row["said"] == "not_upstream" if case["label"] == "own_bug" else not row["false_blame"]
-    print(f"{variant:9} {name:4} {'OK  ' if row['right'] else 'MISS'} {case['label']:12} said {row['said']:15} {row['cause'] or ''} "
+    row["grade"] = grade(row)
+    print(f"{variant:9} {name:4} {row['grade']:9} {case['label']:12} said {row['said']:15} {row['cause'] or ''} "
           f"{row['seconds']}s {row['sandboxes']} sandboxes {row['error'] or row.get('why', '')[:110]}", flush=True)
     return row
 
@@ -111,7 +120,8 @@ def summarise(name, variant, rows):
             "upstream_issues": len(upstream), "named_right_package": sum(r["right_package"] for r in upstream),
             "named_right_release": sum(r["right_release"] for r in upstream), "blamed_a_release": len(blamed),
             "false_blame": sum(r["false_blame"] for r in rows), "other_issues": len(other),
-            "own_bugs": sum(r["label"] == "own_bug" for r in rows), "own_bugs_cleared": sum(r["right"] for r in rows if r["label"] == "own_bug"),
+            "own_bugs": sum(r["label"] == "own_bug" for r in rows), "own_bugs_cleared": sum(r["grade"] == "right" for r in rows if r["label"] == "own_bug"),
+            **{key.replace(" ", "_"): sum(r["grade"] == key for r in rows) for key in ("right", "no answer", "wrong")},
             "errors": sum(bool(r["error"]) for r in rows), "middle_seconds": middle("seconds"), "middle_sandboxes": middle("sandboxes"),
             "cost_per_issue": round(sum(r["cost"] for r in rows) / len(rows), 5)}
 

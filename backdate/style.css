@@ -32,7 +32,7 @@ mark { background:var(--marker); color:inherit; padding:1px 3px; }
 .pair { display:grid; grid-template-columns:1fr 1fr; margin:22px 0 10px; }
 .run { padding:16px 18px; min-width:0; color:#fff; }
 .run strong { display:block; font-size:1.35rem; line-height:1.2; overflow-wrap:anywhere; }
-.matches { background:var(--fail); } .passes { background:var(--pass); } .other { background:var(--soft); }
+.run.matches { background:var(--fail); } .run.passes { background:var(--pass); } .run.other { background:var(--soft); }
 .run pre { background:rgba(0,0,0,.24); }
 pre { margin:12px 0 0; padding:12px; max-height:230px; overflow:auto; font:13px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--paper); border-radius:3px; }
 section { margin-top:30px; }
@@ -55,7 +55,7 @@ textarea { min-height:150px; font:14px/1.5 ui-monospace,Consolas,monospace; resi
 .banner button { padding:4px 12px; margin-left:8px; }
 .line { list-style:none; margin:18px 0 0; padding:0; display:flex; flex-wrap:wrap; }
 .line li { flex:1 1 150px; border-top:4px solid var(--line); padding:10px 14px 10px 0; }
-.line li.matches { border-color:var(--fail); background:none; } .line li.passes { border-color:var(--pass); background:none; }
+.line .matches { border-color:var(--fail); } .line .passes { border-color:var(--pass); }
 .line b { display:block; }
 .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
 table { border-collapse:collapse; width:100%; background:var(--sheet); }

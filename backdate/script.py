@@ -17,7 +17,8 @@ commands = [e for e in d.entry_points if e.group == "console_scripts"]
 for e in commands:
     print("command:", e.name, "=", e.value)
 files = sorted((f for f in d.files or [] if str(f).endswith(".py")), key=lambda f: "test" in str(f))
-modules = sorted({{str(f).split("/")[0].removesuffix(".py") for f in files}})
+name = lambda path: re.sub("[.]py$", "", path)  # this must also run on Python 3.8
+modules = sorted({{name(str(f).split("/")[0]) for f in files}})
 print("modules:", " ".join(modules))
 print("files:", " ".join(map(str, files[:60])))
 left = 4000
@@ -31,7 +32,7 @@ for f in files:
 simple = []
 for path in {paths!r}:
     if path in map(str, files):
-        simple.append("import " + path.removesuffix(".py").removesuffix("/__init__").replace("/", "."))
+        simple.append("import " + re.sub("/__init__$", "", name(path)).replace("/", "."))
 simple += ["import " + x for x in modules if x.isidentifier() and x not in ("tests", "test", "docs", "examples", "setup")][:3]
 for e in commands[:2]:
     top = e.attr.split(".")[0]
@@ -65,7 +66,7 @@ Rules:
 - If the report shows an error, let that error happen and stay uncaught. Never raise it yourself. Never use a broad `except`.
 - If the report shows a wrong result, print the result the package gives, alone on its line. Never print the expected or wrong value as fixed text.
 - The script has no network, no keyboard and no secrets. Use dummy values. Failures that need a real server cannot be reproduced, but errors raised before a request is sent can.
-- Create any input file the script needs in the current folder.
+- Create any input file the script needs in the current folder. Modules cannot be imported from that folder. If a system module that has nothing to do with the bug is missing, put a stand-in into `sys.modules` before the import.
 - For a command line tool, set `sys.argv` and call its entry point in the same process, so the traceback is visible.
 - On a healthy install without the bug the script must end with exit code 0, so give it everything it needs: valid input, set variables, existing files.
 - Use the least code that reaches the problem. If the error comes from importing the package or starting its command, importing it or running the command with `--help` is enough.
@@ -144,7 +145,7 @@ def write(state, usage, model=None, run=runner.run):
 
     def ask_and_test(writer, history):
         try:
-            return test(code_in(llm.chat("script", SYSTEM, base + history, usage, writer)), writer)
+            return test(code_in(llm.chat("script", SYSTEM, base + history, usage, writer, 0.7 if history else 0)), writer)
         except llm.ModelError as e:
             return {"script": "", "by": writer, "run": None, "why": f"no script, because {e}"}
 

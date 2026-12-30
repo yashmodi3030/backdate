@@ -12,7 +12,7 @@
 <main>
 <header><a class="brand" href="/">Backdate</a><nav><a href="/">Check an issue</a></nav></header>
 <h1>How often it is right</h1>
-<p>We ran Backdate on real GitHub issues whose cause is known from the maintainers' own fix or statement. These issues were set aside before any run and were never used to improve Backdate. Every miss is listed.</p>
+<p>We ran Backdate on real GitHub issues whose cause is known from the maintainers' own fix or statement. These issues were set aside before any run and were never used to improve Backdate. Every miss is listed. "No answer" means it said so instead of guessing.</p>
 <div id="out"></div>
 </main>
 <script>
@@ -26,16 +26,16 @@ fetch("/api/results").then(r => r.json()).then(sets => {
   if (!sets.length) { out.append(el("p", {}, "No results have been saved yet.")); return; }
   sets.sort((a, b) => ORDER.indexOf(a.summary.variant) - ORDER.indexOf(b.summary.variant));
   const of = (n, all) => `${n} of ${all}`;
-  out.append(table([["", 0], ["Named the right package", 1], ["Exact release too", 1], ["Blamed a wrong package", 1], ["Cleared upstream, rightly", 1], ["Middle time", 1], ["Model cost per issue", 1]],
-    sets.map(({ summary: s }) => el("tr", {}, el("th", { scope: "row" }, NAMES[s.variant]), ...[of(s.named_right_package, s.upstream_issues), of(s.named_right_release, s.upstream_issues), of(s.false_blame, s.issues), of(s.own_bugs_cleared, s.own_bugs), `${s.middle_seconds} s`, `$${s.cost_per_issue.toFixed(4)}`].map(t => el("td", { className: "num" }, t))))));
+  out.append(table([["", 0], ["Right", 1], ["No answer", 1], ["Wrong", 1], ["Named the right package", 1], ["Exact release too", 1], ["Cleared upstream, rightly", 1], ["Middle time", 1], ["Model cost per issue", 1]],
+    sets.map(({ summary: s }) => el("tr", {}, el("th", { scope: "row" }, NAMES[s.variant]), ...[s.right, s.no_answer, s.wrong, of(s.named_right_package, s.upstream_issues), of(s.named_right_release, s.upstream_issues), of(s.own_bugs_cleared, s.own_bugs), `${s.middle_seconds} s`, `$${s.cost_per_issue.toFixed(4)}`].map(t => el("td", { className: "num" }, t))))));
   const s = sets[0].summary;
   out.append(el("p", { className: "note" }, `${s.issues} issues, run ${s.date}, models ${s.models.join(" and ")} on ${s.provider}. The reading model gives an answer without running anything, so nobody can check it.`));
   for (const { summary, rows } of sets) {
-    out.append(el("section", {}, el("h2", {}, NAMES[summary.variant]), table([["Issue", 0], ["Known cause", 0], ["Answer", 0], ["Right?", 0]], rows.map(r => {
+    out.append(el("section", {}, el("h2", {}, NAMES[summary.variant]), table([["Issue", 0], ["Known cause", 0], ["Answer", 0], ["", 0]], rows.map(r => {
       const [repo, number] = r.issue.split("#");
       return el("tr", {}, el("td", {}, el("a", { href: `https://github.com/${repo}/issues/${number}`, target: "_blank", rel: "noopener noreferrer" }, r.issue)),
         el("td", {}, r.truth ? `${r.truth[0]} ${r.truth[2]}` : r.label === "own_bug" ? "Its own code" : "Not known"),
-        el("td", {}, SAID[r.said] || r.said, r.cause ? `: ${r.cause.join(" ")}` : ""), el("td", { className: r.right ? "right" : "miss" }, r.right ? "Yes" : "No"));
+        el("td", {}, SAID[r.said] || r.said, r.cause ? `: ${r.cause.join(" ")}` : ""), el("td", { className: r.grade === "right" ? "right" : r.grade === "wrong" ? "miss" : "" }, r.grade[0].toUpperCase() + r.grade.slice(1)));
     }))));
   }
 }).catch(() => document.getElementById("out").append(el("p", { className: "problem" }, "The results could not be loaded. Reload the page.")));

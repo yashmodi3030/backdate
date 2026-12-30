@@ -38,6 +38,11 @@ def releases(name):
     return dict(sorted(found.items(), key=lambda item: Version(item[0])))
 
 
+def exists(name, version):
+    """Was this exact version ever uploaded, even if it was withdrawn later or is a pre-release?"""
+    return bool(project(name)[1].get(version))
+
+
 def previous(name, version, before):
     """The newest stable release below `version` that existed at the time `before`, or None."""
     older = [v for v, uploaded in releases(name).items() if Version(v) < Version(version) and uploaded <= before]
