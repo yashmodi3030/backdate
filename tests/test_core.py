@@ -32,25 +32,26 @@ def ran(log="", code=0, packages=None, status="ran"):
     (ran(TRACE.format("TypeError: Client.__init__() got an unexpected keyword argument 'proxy'"), 1), "other_error"),
     (ran(TRACE.format("ValueError: Client.__init__() got an unexpected keyword argument 'proxies'"), 1), "other_error"),
     (ran(SAME.replace("site-packages", "mine"), 1), "other_error"),  # raised by our own script
+    (ran(SAME.replace("site-packages/openai", "site-packages/httpx"), 1), "other_error"),  # never went through the package
     (ran("fine\n"), "passes"),
     (ran("", 3), "other_error"),
     (ran(SAME, 1, status="timeout"), "run_failed"),
     (ran(SAME, None, status="install_failed"), "run_failed"),
 ])
 def test_outcome_of_errors(run, expected):
-    assert judge.outcome(run, FACTS, "openai") == expected
+    assert judge.outcome(run, FACTS, ["openai"]) == expected
 
 
 def test_paths_and_quotes_do_not_matter():
     facts = {"error_type": {"value": "ImportError"}, "error_message": {"value": "cannot import name 'x' from 'y' (/home/me/y.py)"}}
-    assert judge.outcome(ran(TRACE.format("ImportError: cannot import name 'x' from 'y' (/vercel/env/y.py)"), 1), facts, "p") == "matches"
+    assert judge.outcome(ran(TRACE.format("ImportError: cannot import name 'x' from 'y' (/vercel/env/y.py)"), 1), facts, ["openai"]) == "matches"
 
 
 def test_outcome_of_wrong_output():
     facts = {"wrong_output": {"value": "'tom-apos-s-diner'"}}
-    assert judge.outcome(ran("tom-apos-s-diner\n"), facts, "p") == "matches"
-    assert judge.outcome(ran("tom-s-diner\n"), facts, "p") == "passes"
-    assert judge.outcome(ran("tom-apos-s-diner\n", 1), facts, "p") == "other_error"
+    assert judge.outcome(ran("tom-apos-s-diner\n"), facts, ["openai"]) == "matches"
+    assert judge.outcome(ran("tom-s-diner\n"), facts, ["openai"]) == "passes"
+    assert judge.outcome(ran("tom-apos-s-diner\n", 1), facts, ["openai"]) == "other_error"
 
 
 @pytest.mark.parametrize("script, bad", [
@@ -147,7 +148,7 @@ def test_only_the_suspect_changes_between_runs():
         old = "httpx==0.27.2" in requirements
         return ran("" if old else SAME, 0 if old else 1, {"openai": "1.55.2", "httpx": "0.27.2" if old else "0.28.0"})
 
-    state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "s", "facts": FACTS,
+    state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "s", "modules": ["openai"], "facts": FACTS,
              "requirements": ["openai", "httpx==0.28.0"], "issue": {"created_at": "2024-11-30T00:00:00Z"},
              "attempts": [{"run": ran(SAME, 1, {"openai": "1.55.2", "httpx": "0.28.0"})}],
              "suspects": [{"package": "httpx", "new": "0.28.0", "old": "0.27.2"}]}
@@ -163,23 +164,23 @@ def test_only_the_suspect_changes_between_runs():
 
 def test_a_repaired_script_reruns_everything(monkeypatch):
     monkeypatch.setattr("backdate.pypi.releases", lambda name: {})
-    monkeypatch.setattr("backdate.script.repair", lambda state, reported, healthy, usage, model: "fixed")
+    monkeypatch.setattr("backdate.script.repair", lambda state, reported, healthy, usage, model, refused: "fixed" if refused else "worse")
     calls = []
 
     def fake(python, requirements, cutoff, script, optional=()):
         calls.append(script)
         packages = {"openai": "1", "httpx": "2"}
         if "httpx==0.28.0" in requirements:
-            return ran(SAME, 1, packages)
+            return ran(SAME if script != "worse" else SAME.replace("site-packages/openai", "x"), 1, packages)
         return ran("", 0, packages) if script == "fixed" else ran(TRACE.format("NameError: typo"), 1, packages)
 
-    state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "typo", "facts": FACTS,
+    state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "typo", "modules": ["openai"], "facts": FACTS,
              "requirements": ["openai"], "issue": {"created_at": "2024-11-30T00:00:00Z"},
              "attempts": [{"run": ran(SAME, 1, {"openai": "1", "httpx": "2"})}],
              "suspects": [{"package": "httpx", "new": "0.28.0", "old": "0.27.2"}]}
     result = check.check(state, [], run=fake)
     assert result["verdict"] == judge.UPSTREAM and result["script"] == "fixed" and result["repaired"]
-    assert calls == ["typo", "typo", "fixed", "fixed"]
+    assert calls == ["typo", "typo", "worse", "worse", "fixed", "fixed"]
 
 
 def test_strangers_cannot_close_the_data_tag():

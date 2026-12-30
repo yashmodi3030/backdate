@@ -13,6 +13,7 @@ for e in d.entry_points:
     if e.group == "console_scripts":
         print("command:", e.name, "=", e.value)
 files = sorted((f for f in d.files or [] if str(f).endswith(".py")), key=lambda f: "test" in str(f))
+print("modules:", " ".join(sorted({{str(f).split("/")[0].removesuffix(".py") for f in files}})))
 print("files:", " ".join(map(str, files[:60])))
 left = 4000
 for f in files:
@@ -52,7 +53,7 @@ REPAIR = """
 
 This script gave the reported error, as it should. But on a healthy install, where that error is gone, it then failed for another reason.
 Rewrite it so that it still reaches the reported error the same way, but finishes with exit code 0 on a healthy install.
-Read the traceback of the reported error from the top: it shows the least code needed to reach it. If the error comes while something is being imported or a command is starting up, only do that import, or run the command with `--help`, and drop the rest. Otherwise correct the mistake."""
+Read the traceback of the reported error from the top: it shows the least code needed to reach it. If the error comes while something is being imported or a command is starting up, only do that import through the reported package, never through a dependency, or run the command with `--help`, and drop the rest. Otherwise correct the mistake."""
 
 
 def code_in(reply):
@@ -67,9 +68,12 @@ def task(state):
             + llm.data("bug report", f"{state['issue']['title']}\n{state['issue']['body'][:BODY_CHARS]}"))
 
 
-def repair(state, reported_log, healthy_log, usage, model=None):
+def repair(state, reported_log, healthy_log, usage, model=None, refused=""):
     """A corrected script, or None if the new one cannot be trusted."""
     user = f"{task(state)}{REPAIR}\n```python\n{state['script']}\n```\n{llm.data('log with the reported error', reported_log[-3000:])}\n{llm.data('log on a healthy install', healthy_log[-3000:])}"
+    if refused:
+        user += (f"\n\nThis rewrite was refused, because it no longer reached the error through {', '.join(state['modules'])}:\n"
+                 f"```python\n{refused}\n```")
     code = code_in(llm.chat("script", SYSTEM, user, usage, model))
     return None if judge.script_problem(code, state["facts"]) else code
 
@@ -82,6 +86,8 @@ def write(state, usage, model=None, run=runner.run):
         return {"reproduced": False, "script": None, "attempts": [
             {"script": "", "run": seen, "why": "the environment could not be installed"}]}
     state["requirements"] = seen["requirements"]
+    listed = re.search(r"^modules: (.+)$", seen["log"], re.M)
+    modules = listed[1].split() if listed else [state["package"].replace("-", "_")]
     base = task(state) + "\n\n" + llm.data("inside the installed package", seen["log"])
     attempts = []
     for _ in range(ATTEMPTS):
@@ -96,9 +102,9 @@ def write(state, usage, model=None, run=runner.run):
             attempt["why"] = f"rejected before running, because {attempt['why']}"
             continue
         attempt["run"] = run(state["python"], state["requirements"], issue["created_at"], code)
-        result = judge.outcome(attempt["run"], facts, state["package"])
+        result = judge.outcome(attempt["run"], facts, modules)
         attempt["why"] = {"matches": "same error as reported", "passes": "the script finished without the reported problem",
-                          "other_error": "it failed in a different way", "run_failed": "it could not be installed or ran too long"}[result]
+                          "other_error": "it failed in a different way, or without going through the reported package", "run_failed": "it could not be installed or ran too long"}[result]
         if result == "matches":
-            return {"reproduced": True, "script": code, "attempts": attempts, "requirements": state["requirements"]}
+            return {"reproduced": True, "script": code, "attempts": attempts, "requirements": state["requirements"], "modules": modules}
     return {"reproduced": False, "script": None, "attempts": attempts}

@@ -31,6 +31,7 @@ Built for Hack the New Year 2027, track 3, "Works on My Machine". Status: work i
 - Every run gets its own throwaway Vercel Sandbox with no keys in it. During install it can reach only PyPI and the hosts that serve Python itself. The network is off before the script starts.
 - Issue text and web pages go to models marked as data. The models have no tools.
 - The browser carries signed state between steps, so nobody can submit their own script or runs.
+- An error counts only if its traceback goes through the reported package, so a script cannot fake a result by calling a dependency directly.
 - Nothing is posted to GitHub.
 
 ## Known limits
@@ -48,5 +49,19 @@ vercel link && vercel env pull .env.local   # sandbox access
 .venv/bin/uvicorn main:app
 .venv/bin/python -m pytest
 ```
+
+## Choosing the model
+
+`z-ai/glm-5.3-flash` runs every model step. Five models wrote scripts for 8 real issues, twice each, through OpenRouter on 30 December 2026:
+
+| Model | Solved | Cost per solved issue | 95th percentile reply |
+|---|---|---|---|
+| inkling-2-small | 16 of 16 | $0.0006 | 2.2 s |
+| glm-5.3-flash | 15 of 16 | $0.0003 | 7.6 s |
+| deepseek-v4.1-flash-1214 | 15 of 16 | $0.0007 | 29.8 s |
+| glm-5.4 | 15 of 16 | $0.0024 | 3.7 s |
+| deepseek-v4.1-flash-1017 | 14 of 16 | $0.0016 | 77.7 s |
+
+The rule was set beforehand: drop models that miss a bar, keep those within one solved issue of the best, take the cheapest. Eight issues are too few to rank close results. The prompts changed after this run. Raw results are in `evals/results/`.
 
 Models are set in `.env`; any provider with an OpenAI-style API works. `evals/bench_models.py` compares them on real issues.

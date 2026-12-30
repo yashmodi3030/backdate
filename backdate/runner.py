@@ -15,7 +15,7 @@ INSTALL_HOSTS = [
     "releases.astral.sh",
 ]
 RUN_SECONDS = 60
-LOG_CHARS = 6000
+LOG_CHARS = 12000
 # Wide, plain tracebacks: some command line tools draw boxes that cut messages in half.
 SCRIPT_ENV = {"COLUMNS": "1000", "NO_COLOR": "1", "TERM": "dumb", "TYPER_STANDARD_TRACEBACK": "1", "_TYPER_STANDARD_TRACEBACK": "1"}
 

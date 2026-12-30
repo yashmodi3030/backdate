@@ -31,8 +31,11 @@ def normalise(message):
     return re.sub(r"\s+", " ", message).strip().lower()
 
 
-def outcome(run, facts, package):
-    """What one run showed: "run_failed", "matches", "passes" or "other_error"."""
+def outcome(run, facts, modules):
+    """What one run showed: "run_failed", "matches", "passes" or "other_error".
+
+    `modules` are the import names of the package under test. An error only counts if it came through them,
+    so a script cannot "reproduce" a bug by calling a dependency directly."""
     if run["status"] != "ran":
         return "run_failed"
     log = run["log"]
@@ -43,11 +46,11 @@ def outcome(run, facts, package):
             want_kind = (facts.get("error_type") or {}).get("value")
             want = normalise((facts.get("error_message") or {}).get("value") or "")
             got = normalise(message)
-            # The error must come out of an installed package, not only out of our own script.
-            ours = "site-packages" not in log and package.replace("-", "_") not in message.lower()
+            through = any(f"site-packages/{m}/" in log or f"site-packages/{m}.py" in log
+                          or re.search(rf"\b{re.escape(m)}\b", message) for m in modules)
             same_kind = not want_kind or want_kind.rsplit(".", 1)[-1] == kind
             same_text = want == got or (len(want) >= 8 and want in got) or (len(got) >= 20 and got in want)
-            if same_kind and (same_text or not want) and not ours:
+            if same_kind and (same_text or not want) and through:
                 return "matches"
             return "other_error"
     elif facts.get("wrong_output") and run["exit_code"] == 0:
