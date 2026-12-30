@@ -3,7 +3,6 @@
 If the error goes away with older dependencies, a release in between brought it. Each round installs everything as it was
 on a few dates in that window and runs the script again, until one change is left."""
 import re
-from concurrent.futures import ThreadPoolExecutor
 
 from packaging.utils import canonicalize_name
 
@@ -33,7 +32,7 @@ def narrow(low, high, package, test):
             break
         n = min(POINTS, inside)
         picks = sorted({dates[(i + 1) * (inside + 1) // (n + 1) - 1] for i in range(n)})
-        with ThreadPoolExecutor(POINTS) as pool:
+        with runner.Pool(POINTS) as pool:
             results = list(pool.map(test, picks))
         new_high = next((r for r in results if r["outcome"] == "matches"), high)
         new_low = next((r for r in reversed(results) if r["outcome"] == "passes" and r["date"] < new_high["date"]), low)
@@ -56,7 +55,7 @@ def go_deeper(rolled, run_at):
 
     `low` is None if it never went away, and `high` is then the oldest set that still has it."""
     dates = [check.stamp(rolled["cutoff"], days=-days) for days in DEEPER]
-    with ThreadPoolExecutor(POINTS) as pool:
+    with runner.Pool(POINTS) as pool:
         results = list(pool.map(run_at, dates))
     high = {"date": rolled["cutoff"], "packages": rolled["run"]["packages"]}
     for result in results:  # newest first

@@ -1,7 +1,9 @@
 """Runs one script in one throwaway sandbox. Every environment gets its own, so runs cannot affect each other."""
+import contextvars
 import random
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from vercel.sandbox import sync as sandbox
 from vercel.sandbox.sync import NetworkPolicy, SandboxApiError, SandboxResources
@@ -18,6 +20,13 @@ RUN_SECONDS = 60
 LOG_CHARS = 12000
 # Wide, plain tracebacks: some command line tools draw boxes that cut messages in half.
 SCRIPT_ENV = {"COLUMNS": "1000", "NO_COLOR": "1", "TERM": "dumb", "TYPER_STANDARD_TRACEBACK": "1", "_TYPER_STANDARD_TRACEBACK": "1"}
+
+
+class Pool(ThreadPoolExecutor):
+    """Threads that keep the request's context. On Vercel the sandbox credentials live there."""
+
+    def submit(self, fn, /, *args, **kwargs):
+        return super().submit(contextvars.copy_context().run, fn, *args, **kwargs)
 
 
 def create(policy):

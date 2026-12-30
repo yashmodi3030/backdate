@@ -1,4 +1,5 @@
 """Backdate web app. Each step is its own request; the browser carries the signed state between them."""
+import contextvars
 import hashlib
 import hmac
 import json
@@ -127,6 +128,7 @@ class Watcher:
 
     def __init__(self, state):
         self.state, self.lines = state, queue.Queue()
+        self.context = contextvars.copy_context()
 
     def run(self, *args, label="", **kwargs):
         number = uuid.uuid4().hex[:8]
@@ -150,7 +152,8 @@ class Watcher:
         self.lines.put(None)
 
     def stream(self, step):
-        threading.Thread(target=self.work, args=(step,), daemon=True).start()
+        # The sandbox credentials belong to the request, so the thread needs the request's context.
+        threading.Thread(target=self.context.run, args=(self.work, step), daemon=True).start()
         while (line := self.lines.get()) is not None:
             yield json.dumps(line) + "\n"
 

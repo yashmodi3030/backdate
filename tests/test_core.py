@@ -9,7 +9,7 @@ os.environ.setdefault("SIGNING_KEY", "test")
 from fastapi.testclient import TestClient  # noqa: E402
 
 import main  # noqa: E402
-from backdate import check, hunt, judge, limits, llm, read, scout, script  # noqa: E402
+from backdate import check, hunt, judge, limits, llm, read, runner, scout, script  # noqa: E402
 
 FACTS = {"error_type": {"value": "TypeError"}, "error_message": {"value": "Client.__init__() got an unexpected keyword argument 'proxies'"}}
 TRACE = """Traceback (most recent call last):
@@ -401,3 +401,18 @@ def test_saved_runs_cannot_reach_other_files(web):
     assert web.get("/api/saved").status_code == 200
     assert web.get("/api/saved/..%2F..%2Fmain").status_code in (400, 404)
     assert web.get("/api/saved/nothing").status_code == 400
+
+
+def test_the_working_thread_sees_the_request_context():
+    """On Vercel the sandbox credentials arrive this way."""
+    import contextvars
+    secret = contextvars.ContextVar("secret", default="lost")
+    secret.set("kept")
+    seen = []
+
+    def step(watcher):
+        with runner.Pool(1) as pool:  # threads inside threads, as in the real steps
+            seen.extend(pool.map(lambda _: secret.get(), [1]))
+
+    list(main.Watcher({}).stream(step))
+    assert seen == ["kept"]

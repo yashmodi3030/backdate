@@ -2,7 +2,6 @@
 import json
 import os
 import re
-from concurrent.futures import ThreadPoolExecutor
 
 from . import judge, llm, runner
 from .read import BODY_CHARS
@@ -168,6 +167,6 @@ def write(state, usage, model=None, run=runner.run):
             f"\n\nAttempt {i} did not reproduce it.\n```python\n{a['script']}\n```\nWhat happened: {a['why']}\n"
             + llm.data("sandbox log", a["run"]["log"][-3000:] if a["run"] else "not run")
             for i, a in enumerate(attempts, 1))
-        with ThreadPoolExecutor(2) as pool:
+        with runner.Pool(2) as pool:
             attempts += pool.map(lambda w: ask_and_test(w, history), writers)
     return result() or {"reproduced": False, "script": None, "attempts": attempts}

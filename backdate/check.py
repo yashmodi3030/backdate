@@ -1,5 +1,4 @@
 """Step 4. Runs the same script before and after each suspect release, then judges."""
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from packaging.requirements import Requirement
@@ -56,7 +55,7 @@ def run_all(state, exact, base, run, known=(None, None)):
         return run(state["python"], pinned(exact, s["package"], version), state["issue"]["created_at"], state["script"],
                    label=f"{s['package']} {version}")
 
-    with ThreadPoolExecutor(8) as pool:
+    with runner.Pool(8) as pool:
         rolled = pool.submit(lambda: known[0] or roll_back(state, exact, base, run))
         today = pool.submit(lambda: known[1] or try_today(state, run))
         for (s, letter, _), result in zip(jobs, pool.map(one, jobs)):
@@ -84,7 +83,7 @@ def cross_check(state, suspect, exact, run, rollback):
             return run(state["python"], pinned(exact[:1], suspect["package"], version), day, state["script"], package_cutoffs=free,
                        label=f"{suspect['package']} {version}, rest as of {day[:10]}")
 
-        with ThreadPoolExecutor(2) as pool:
+        with runner.Pool(2) as pool:
             old, new = pool.map(one, (suspect["old"], suspect["new"]))
         suspect["runs"].update(C=old, D=new)
         suspect["outcomes"].update({k: judge.outcome(suspect["runs"][k], state["facts"], state["modules"], state["script"]) for k in "CD"})
