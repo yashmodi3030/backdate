@@ -160,7 +160,9 @@ def partly_upgraded(state, attempts, packages, run):
     facts, reported = state["facts"], state["issue"]["created_at"]
     if not (facts.get("error_type") or facts.get("error_message")):
         return None
-    healthy = sorted({a["script"] for a in attempts if a["why"] == WHY["passes"]}, key=len)
+    # Only scripts that really use the package. A stand-in for a module would hide the difference between old and new.
+    healthy = sorted({a["script"] for a in attempts if a["why"] == WHY["passes"] and "sys.modules" not in a["script"]
+                      and re.search(rf"\b({'|'.join(map(re.escape, state['modules']))})\b", a["script"])}, key=len)
     words = {canonicalize_name(w) for w in re.findall(r"[\w-]+", (facts.get("error_message") or {}).get("value") or "")}
     others = {canonicalize_name(n): v for n, v in packages.items() if n != state["package"]}
     named = sorted(n for n in others if n in words)

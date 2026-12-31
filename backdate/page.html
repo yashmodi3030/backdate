@@ -184,7 +184,7 @@ function card(s, signed) {
     box.append(correct(s, s.missing.length > 0));
   }
   const models = [...new Set(s.usage.map(u => `${u.model} on ${u.provider}`))].join(", ");
-  box.append(el("section", {}, el("p", { className: "note" }, `The verdict was decided by code from the runs above, not by a model. ${count(s.sandboxes, "sandbox run")}, ${s.seconds} seconds, $${s.cost.toFixed(4)} for models. Models: ${models}.`)));
+  box.append(el("section", {}, el("p", { className: "note" }, `The verdict was decided by code from the runs above, not by a model. ${s.seconds ? `${count(s.sandboxes, "sandbox run")}, ${s.seconds} seconds, ` : ""}$${s.cost.toFixed(4)} for models. Models: ${models}.`)));
   box.hidden = false;
   box.querySelectorAll(".run pre").forEach(p => p.scrollTop = p.scrollHeight);  // the error is on the last line
 }

@@ -57,6 +57,8 @@ vercel link && vercel env pull .env.local   # sandbox access
 
 ## Evaluation
 
+Over the three sets, Backdate answered 30 of 65 issues and was right in all 30. In the other 35 it could not prove a cause and said so.
+
 Every cause comes from the maintainers' own fix or statement, or from the release dates on PyPI. Each set was run once with the code frozen before the run, and its misses were used to improve the next version. Every issue, with every miss, is at `/results` on the live site and in `evals/results/`.
 
 | Set | Answered by | Right | No answer | Wrong | Middle time |
@@ -74,6 +76,8 @@ Every cause comes from the maintainers' own fix or statement, or from the releas
 "Right" means it named the package that broke the project, or showed that no release did. A model that only reads the report scores higher on plain reports, because most name the release and the model remembers famous breakages. It cannot show that its answer is right, and one false sentence in the report can change it. Backdate answers less often, and had no wrong answer in these runs.
 
 These numbers are from before the reporter's own code was tried first (31 December, 15:40). The full sets were not run again. While testing that change, one issue from the recent set (pgqueuer #1097) came back wrong: the web search returned nothing, the older package sets would not run, and the code still cleared every release. The older code had the same gap. Now a dependency that the error passes through is never cleared unless an older version of it was tested, and that issue is right again.
+
+We also began a set of 21 easy reports (`use: showcase`, crashes while importing) and stopped it after five to save sandbox time: 1 right, 4 no answer. It is not counted above.
 
 Limits: the sets are small. The recent set has no bugs in the project's own code. In the misled set, only reports that Backdate had reproduced were used, and four of its 14 decoys were picked from runs of later code.
 

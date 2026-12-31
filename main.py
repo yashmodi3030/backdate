@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 load_dotenv(".env")
 load_dotenv(".env.local")
 
+from e2b import SandboxException  # noqa: E402
 from vercel.sandbox.sync import SandboxApiError  # noqa: E402
 
 from backdate import check, hunt, judge, limits, llm, read, reply, runner, scout, script  # noqa: E402  (they need the environment)
@@ -74,7 +75,7 @@ def explain(error):
     log.error("%s: %s", type(error).__name__, error, exc_info=error)
     if isinstance(error, llm.ModelError):
         return "The model did not give a usable answer. Try again.", 502
-    if isinstance(error, SandboxApiError):
+    if isinstance(error, (SandboxApiError, SandboxException)):
         return "The sandbox service is busy or has reached its limit. Try again in a minute, or open a saved example.", 503
     return "Something failed on our side. Try again.", 500
 
@@ -103,15 +104,15 @@ def style():
 
 @app.get("/api/results")
 def results():
-    """What `python evals/run.py` saved for the two sets that were measured with frozen code."""
+    """What `python evals/run.py` saved for the sets that were measured with frozen code."""
     return [json.loads(p.read_text()) for name in ("recent", "fresh", "test") for p in sorted(Path("evals/results").glob(f"{name}-*.json"))]
 
 
 @app.get("/api/saved")
 def saved_list():
     """Complete earlier runs, so a visitor can look around without waiting."""
-    keep = ("verdict", "finished", "seconds")
-    runs = {p.stem: json.loads(p.read_text()) for p in sorted(SAVED.glob("*.json"))}
+    keep = ("verdict", "finished")
+    runs = {p.stem: json.loads(p.read_text()) for p in sorted(SAVED.glob("*.json"), key=lambda p: int(p.stem.split("-")[0]))}
     return [{"name": name, "issue": {k: s["issue"][k] for k in ("repo", "number", "title", "url")}, **{k: s[k] for k in keep}}
             for name, s in runs.items()]
 

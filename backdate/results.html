@@ -40,6 +40,10 @@ const GROUPS = [
 fetch("/api/results").then(r => r.json()).then(sets => {
   const out = document.getElementById("out");
   if (!sets.length) { out.append(el("p", {}, "No results have been saved yet.")); return; }
+  const own = sets.filter(x => x.summary.variant === "full").map(x => x.summary), sum = key => own.reduce((n, s) => n + s[key], 0);
+  out.append(el("h2", {}, `When it gave an answer, it was right ${sum("right")} of ${sum("right") + sum("wrong")} times`),
+    el("p", {}, `We tried ${sum("issues")} issues. In the other ${sum("no_answer")} it could not prove a cause and said so. Most often it could not recreate the crash.`),
+    el("p", {}, "These are the published runs of earlier versions. While testing a later version, one issue came back wrong. We fixed the cause, and the full sets have not been run again since."));
   sets.sort((a, b) => ORDER.indexOf(a.summary.variant) - ORDER.indexOf(b.summary.variant));
   const of = (n, all) => `${n} of ${all}`;
   const summary = group => table([["", 0], ["Right", 1], ["No answer", 1], ["Wrong", 1], ["Named the right package", 1], ["Exact release too", 1], ["Cleared upstream, rightly", 1], ["Middle time", 1], ["Model cost per issue", 1]],
