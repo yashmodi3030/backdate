@@ -184,6 +184,10 @@ def read(issue, usage, model=None, known=None):
     raw = llm.ask("read", SYSTEM, user, Facts, usage, model)
     guess = raw.package.value if raw.package else ""
     facts, dropped = verify(raw, source)
+    if not (model or known and known.error or facts.error_type or facts.error_message or facts.wrong_output):
+        # Without the error there is nothing to test, so another model reads the report before we give up.
+        second, _ = verify(llm.ask("read", SYSTEM, user, Facts, usage, os.environ["LLM_MODEL_STRONG"]), source)
+        facts.error_type, facts.error_message, facts.wrong_output = second.error_type, second.error_message, second.wrong_output
     if known:
         add_known(facts, known)
     package = facts.package.value if known and known.package else find_package(issue["repo"], guess, facts.package)

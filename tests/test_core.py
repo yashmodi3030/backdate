@@ -449,6 +449,36 @@ def test_grades():
     assert grade(row(label="unclear", truth=None, said="not_reproduced")) == "right"
 
 
+def test_a_second_model_reads_when_the_first_finds_no_error(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL_STRONG", "strong")
+    monkeypatch.setattr("backdate.pypi.releases", lambda name: {"1": "2024-01-01T00:00:00Z"})
+    monkeypatch.setattr("backdate.pypi.links_to", lambda *a: True)
+    asked = []
+
+    def ask(step, system, user, schema, usage, model=None):
+        asked.append(model)
+        return read.Facts(error_type=read.Fact(value="ValueError", quote="ValueError: no") if model else None)
+
+    monkeypatch.setattr("backdate.llm.ask", ask)
+    issue = {"repo": "o/r", "title": "t", "body": "ValueError: no", "created_at": "2024-06-01T00:00:00Z"}
+    assert read.read(issue, [])["missing"] == [] and asked == [None, "strong"]
+
+
+def test_a_dependency_in_the_error_that_was_never_tested_older_is_not_cleared(monkeypatch):
+    monkeypatch.setattr("backdate.pypi.releases", lambda name: {"1.0": "2024-05-01T00:00:00Z"})
+
+    def fake(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
+        return ran("", None, {}, "install_failed")
+
+    log = SAME.replace("Traceback (most recent call last):", 'Traceback (most recent call last):\n  File "/x/site-packages/httpx/_client.py", line 1, in f')
+    run = ran(log, 1, {"openai": "1.0", "httpx": "0.28.1"})
+    state = {"reproduced": True, "package": "openai", "python": "3.11", "script": "s", "modules": ["openai"], "facts": FACTS, "requirements": ["openai"],
+             "issue": {"created_at": "2024-06-01T00:00:00Z"}, "suspects": [], "attempts": [{"run": run}],
+             "rollback": {"outcome": "matches", "date": "2024-05-02", "cutoff": "2024-05-02T00:00:00Z", "run": run}}
+    found = hunt.hunt(state, [], run=fake)
+    assert found["verdict"] == judge.INCONCLUSIVE and "httpx" in found["why"]
+
+
 def test_a_renamed_package_and_an_old_python(monkeypatch):
     versions = {"pypdf": ["3.1.0"], "pypdf2": ["3.0.1"]}
     monkeypatch.setattr("backdate.pypi.releases", lambda n: dict.fromkeys(versions.get(n.lower(), []), "2023-01-01"))

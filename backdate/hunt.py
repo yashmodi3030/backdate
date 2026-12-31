@@ -11,7 +11,7 @@ from . import check, judge, pypi, runner, scout
 POINTS = 4  # dates tried side by side in each round
 ROUNDS = 7
 DEEPER = (180, 540, 1100, 1830)  # days before the reported version came out
-RECENT = (30, 120, 365, 900)  # days before the report, when that oldest set does not work
+RECENT = (30, 120, 365, 900)  # smaller steps, when those sets do not work
 
 
 def changed(low, high, package):
@@ -85,11 +85,16 @@ def hunt(state, usage, model=None, run=runner.run):
 
     if rolled["outcome"] == "matches":
         low, high = go_deeper(rolled, run_at)
-        if not low and all(t["outcome"] == "run_failed" for t in tried):
-            # Nothing that old can be installed together. Go back with only the packages the error passes through.
+        still_there = lambda: any(t["outcome"] == "matches" for t in tried)
+        if not low and not still_there():
+            # Nothing that old works together. Go back with only the packages the error passes through.
             only = named_in(base["log"], base["packages"], state["package"])
             if only:
-                low, high = go_deeper(rolled, lambda cutoff: run_at(cutoff, only))
+                low, high = go_deeper(rolled, lambda cutoff: run_at(cutoff, only), RECENT)
+        if not low and only and not still_there():  # the error passes through a dependency that was never tested any older
+            return {"verdict": judge.INCONCLUSIVE, "why": f"The error also appears with dependencies as they were on {rolled['date']}. It passes through "
+                    f"{' and '.join(only)}, and nothing older could be tested, so an earlier release is not ruled out.",
+                    "hunt": {"tried": sorted(tried, key=lambda t: t["date"]), "from": None, "to": None, "found": []}}
         if not low:
             oldest = high if "run" in high else rolled
             now = dict(state, rollback={**oldest, "date": oldest["cutoff"][:10]})
