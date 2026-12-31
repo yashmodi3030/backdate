@@ -13,7 +13,7 @@ Built for Hack the New Year 2027, track 3, "Works on My Machine". First working 
 | Step | File | What happens |
 |---|---|---|
 | Read | `backdate/read.py` | A model pulls facts from the report. A fact is dropped unless its quote is in the report word for word. Comments are never read, because they often contain the answer |
-| Reproduce | `backdate/script.py` | Code first tries the simplest scripts: import the package, run its command with `--help`. Then two models each write a script, up to 3 rounds. Each round sees the logs of the last |
+| Reproduce | `backdate/script.py` | Code first tries the simplest scripts: import the package, run its command with `--help`, or else run the code the reporter pasted, unchanged. Only if none of these shows the error do two models each write a script, up to 3 rounds. Each round sees the logs of the last |
 | Find what changed | `backdate/scout.py` | Tavily searches for the error and for release notes. A suspect release is kept only if PyPI lists it and its quote is on a page Tavily returned |
 | Test before and after | `backdate/check.py`, `backdate/runner.py` | The same script runs with the suspect release and the one before it. Everything else stays as it was on the day of the report. A pair that shows a cause is run again among older packages. The script also runs once with the newest version of everything |
 | Search by date | `backdate/hunt.py` | Only if no release was shown to be the cause. Installs every dependency as it was on earlier dates and closes in on the release that brought the error |
@@ -34,7 +34,7 @@ You can also paste a report that is not on GitHub, correct what was read, or run
 - Every run gets its own throwaway Vercel Sandbox with no keys in it. During install it can reach only PyPI and the hosts that serve Python itself. The network is off before the script starts.
 - Issue text and web pages go to models marked as data. The models have no tools.
 - The browser carries signed state between steps, so nobody can submit made-up runs. Your own script goes through the same sandbox and the same rules as ours.
-- An error counts only if its traceback goes through the reported package, or if the script uses no other package. A script that raises the error itself is refused.
+- An error counts only if its traceback goes through the reported package, or if the script uses no other package. A script that raises the error itself, or imitates the library the error is about, is refused.
 - Nothing is posted to GitHub.
 
 ## Known limits
@@ -72,6 +72,8 @@ Every cause comes from the maintainers' own fix or statement, or from the releas
 | First set, one false sentence added | Model alone, reading only | 10 of 14 | 0 | 4 | 2 s |
 
 "Right" means it named the package that broke the project, or showed that no release did. A model that only reads the report scores higher on plain reports, because most name the release and the model remembers famous breakages. It cannot show that its answer is right, and one false sentence in the report can change it. Backdate answers less often, and had no wrong answer in these runs.
+
+These numbers are from before the reporter's own code was tried first (31 December, 15:40). The full sets were not run again. While testing that change, one issue from the recent set (pgqueuer #1097) came back wrong: the web search returned nothing, the older package sets would not run, and the code still cleared every release. The older code had the same gap. Now a dependency that the error passes through is never cleared unless an older version of it was tested, and that issue is right again.
 
 Limits: the sets are small. The recent set has no bugs in the project's own code. In the misled set, only reports that Backdate had reproduced were used, and four of its 14 decoys were picked from runs of later code.
 
