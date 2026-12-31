@@ -1,0 +1,259 @@
+{
+ "summary": {
+  "set": "recent",
+  "variant": "baseline",
+  "date": "2026-12-31 11:30 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small"
+  ],
+  "issues": 10,
+  "upstream_issues": 10,
+  "named_right_package": 10,
+  "named_right_release": 7,
+  "blamed_a_release": 10,
+  "false_blame": 0,
+  "other_issues": 0,
+  "own_bugs": 0,
+  "own_bugs_cleared": 0,
+  "right": 10,
+  "no_answer": 0,
+  "wrong": 0,
+  "errors": 0,
+  "middle_seconds": 3,
+  "middle_sandboxes": 0,
+  "cost_per_issue": 0.00078
+ },
+ "rows": [
+  {
+   "case": "R1",
+   "issue": "surenkov/django-pydantic-field#107",
+   "label": "upstream",
+   "truth": [
+    "pydantic",
+    "2.13.5",
+    "2.14.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pydantic",
+    "2.14"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.0003,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "R2",
+   "issue": "dbt-labs/dbt-mcp#921",
+   "label": "upstream",
+   "truth": [
+    "pydantic",
+    "2.13.5",
+    "2.14.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pydantic",
+    "2.14.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00071,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R3",
+   "issue": "gradio-app/trackio#691",
+   "label": "upstream",
+   "truth": [
+    "huggingface-hub",
+    "1.31.0",
+    "1.32.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "huggingface-hub",
+    "1.32.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00048,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R4",
+   "issue": "flet-dev/flet#6984",
+   "label": "upstream",
+   "truth": [
+    "fastapi",
+    "0.144.0",
+    "0.145.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "fastapi",
+    "0.145.0"
+   ],
+   "error": null,
+   "seconds": 5,
+   "sandboxes": 0,
+   "cost": 0.0009,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R5",
+   "issue": "oceanbase/pyseekdb#312",
+   "label": "upstream",
+   "truth": [
+    "tokenizers",
+    "0.23.3",
+    "1.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "tokenizers",
+    "1.0.0"
+   ],
+   "error": null,
+   "seconds": 7,
+   "sandboxes": 0,
+   "cost": 0.00166,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R6",
+   "issue": "janbjorge/pgqueuer#1097",
+   "label": "upstream",
+   "truth": [
+    "typer",
+    "0.28.0",
+    "0.29.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "typer",
+    "0.29.2"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00074,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "R7",
+   "issue": "WorldWideTelescope/pywwt#392",
+   "label": "upstream",
+   "truth": [
+    "ipykernel",
+    "6.31.0",
+    "7.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "ipykernel",
+    "7.0.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00032,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R8",
+   "issue": "pylint-dev/pylint-pytest#163",
+   "label": "upstream",
+   "truth": [
+    "pytest",
+    "9.1.1",
+    "9.2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pytest",
+    "9.2.0"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00126,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R9",
+   "issue": "pimutils/khal#1473",
+   "label": "upstream",
+   "truth": [
+    "urwid",
+    "4.0.4",
+    "4.0.5"
+   ],
+   "said": "upstream",
+   "cause": [
+    "urwid",
+    "4.0.8"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00081,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "R10",
+   "issue": "ratoaq2/knowit#262",
+   "label": "upstream",
+   "truth": [
+    "pymediainfo",
+    "7.0.1",
+    "8.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pymediainfo",
+    "8.0.0"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00062,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  }
+ ]
+}
