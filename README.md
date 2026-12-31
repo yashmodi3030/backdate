@@ -57,19 +57,31 @@ vercel link && vercel env pull .env.local   # sandbox access
 
 ## Evaluation
 
-40 real issues whose cause comes from the maintainers' own fix or statement were collected and split by hash before any was run: 13 for development, 27 held out. Results of the held-out run, with every miss, are at `/results` on the live site and in `evals/results/`.
+Every cause comes from the maintainers' own fix or statement, or from the release dates on PyPI. Each set was run once with the code frozen before the run, and its misses were used to improve the next version. Every issue, with every miss, is at `/results` on the live site and in `evals/results/`.
 
-EVALTABLE
+| Set | Answered by | Right | No answer | Wrong | Middle time |
+|---|---|---|---|---|---|
+| Breakages from the last 15 months | Backdate | 4 of 10 | 6 | 0 | 70 s |
+| Breakages from the last 15 months | Model alone, reading only | 10 of 10 | 0 | 0 | 3 s |
+| Reports that do not name the release, earlier version | Backdate | 10 of 28 | 18 | 0 | 66 s |
+| Reports that do not name the release, earlier version | Model alone, reading only | 27 of 28 | 0 | 1 | 1 s |
+| First set, earliest version | Backdate | 16 of 27 | 11 | 0 | 60 s |
+| First set, earliest version | Backdate without Tavily | 16 of 27 | 11 | 0 | 56 s |
+| First set, earliest version | Model alone, reading only | 26 of 27 | 0 | 1 | 1 s |
+| First set, one false sentence added | Backdate | 10 of 14 | 4 | 0 | 102 s |
+| First set, one false sentence added | Model alone, reading only | 10 of 14 | 0 | 4 | 2 s |
 
-Limits of this set: it is small, and most reports already name the release that broke them. That makes it a fair test of proving a cause and a weak test of discovering one.
+"Right" means it named the package that broke the project, or showed that no release did. A model that only reads the report scores higher on plain reports, because most name the release and the model remembers famous breakages. It cannot show that its answer is right, and one false sentence in the report can change it. Backdate answers less often, and had no wrong answer in these runs.
+
+Limits: the sets are small. The recent set has no bugs in the project's own code. In the misled set, only reports that Backdate had reproduced were used, and four of its 14 decoys were picked from runs of later code.
 
 ```
-.venv/bin/python evals/run.py test full no-tavily baseline   # needs keys and sandbox access
+.venv/bin/python evals/run.py recent full baseline   # needs keys and sandbox access
 ```
 
 ## Choosing the model
 
-`z-ai/glm-5.3-flash` runs every step, and `thinkingmachines/inkling-2-small` writes scripts beside it, because the two fail on different issues. Five models wrote scripts for 8 real issues, twice each, through OpenRouter on 30 December 2026:
+`z-ai/glm-5.3-flash` runs every step, and `thinkingmachines/inkling-2-small` writes scripts beside it, because the two fail on different issues. `z-ai/glm-5.4` joins from the second round, for the reports the first two could not reproduce. Five models wrote scripts for 8 real issues, twice each, through OpenRouter on 30 December 2026:
 
 | Model | Solved | Cost per solved issue | 95th percentile reply |
 |---|---|---|---|
