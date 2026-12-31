@@ -28,7 +28,7 @@ def chat(step, system, user, usage, model=None, temperature=0):
     """One model call. Appends what it cost to `usage` and returns the text."""
     model = model or os.environ["LLM_MODEL_STRONG" if step == "script" else "LLM_MODEL_FAST"]
     started = time.time()
-    body = {"model": model, "temperature": temperature, "max_tokens": 5000 if step == "script" else 16000,  # a longer script reply is one that never ends
+    body = {"model": model, "temperature": temperature, "max_tokens": 8000 if step == "script" else 16000,  # a longer script reply is one that never ends
              "reasoning_effort": "low",
             "messages": [{"role": "system", "content": f"{system}\n\n{SAFETY}"}, {"role": "user", "content": user}]}
     try:

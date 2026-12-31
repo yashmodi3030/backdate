@@ -1,8 +1,11 @@
 """Step 2. Facts to a script that fails the way the reporter said, proven in a sandbox."""
+import ast
+import doctest
 import json
 import logging
 import os
 import re
+import textwrap
 
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
@@ -113,6 +116,28 @@ def repair(state, reported_log, healthy_log, usage, model=None, refused=""):
     return None if judge.script_problem(code, state["facts"]) else code
 
 
+REPORTER = "the reporter, copied from the report"
+
+
+def reporters_own(body):
+    """Python scripts the reporter pasted, unchanged except that prompts are removed and a pasted test is called. At most three."""
+    found = []
+    for block in re.findall(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```", body.replace("\r\n", "\n") + "\n", re.S | re.M):
+        block = textwrap.dedent(block)
+        try:
+            if ">>> " in block:
+                block = "".join(e.source for e in doctest.DocTestParser().get_examples(block))
+            tree = ast.parse(block)
+        except (SyntaxError, ValueError):
+            continue
+        # An import alone is mostly a quote from the package's code, not a script.
+        if not any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in ast.walk(tree)) or not any(isinstance(n, ast.Call) for n in ast.walk(tree)):
+            continue
+        tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test") and not n.args.args and not n.decorator_list]
+        found.append(block.strip() + "\n" + "".join(f"\n{name}()\n" for name in tests))
+    return list(dict.fromkeys(found))[:3]
+
+
 NOT_THROUGH = "the reported error came up, but the reported package had no part in it"
 WHY = {"matches": "same error as reported", "passes": "the script finished without the reported problem",
        "other_error": "it failed in a different way",
@@ -185,7 +210,7 @@ def write(state, usage, model=None, run=runner.run):
         if attempt["why"]:
             attempt["why"] = f"rejected before running, because {attempt['why']}"
         else:
-            attempt["run"] = run(state["python"], state["requirements"], issue["created_at"], code, label=f"Script by {writer.split('/')[-1]}")
+            attempt["run"] = run(state["python"], state["requirements"], issue["created_at"], code, label="The reporter's own script" if writer == REPORTER else f"Script by {writer.split('/')[-1]}")
             ended = judge.outcome(attempt["run"], facts, modules, code)
             attempt["why"] = WHY[ended]
             if ended == "other_error" and judge.outcome(attempt["run"], facts, [""], code) == "matches":
@@ -209,6 +234,9 @@ def write(state, usage, model=None, run=runner.run):
     easy = simplest(tried, facts, modules)
     if easy:
         attempts.append(test(easy, "code, without a model"))
+    else:
+        with runner.Pool(3) as pool:
+            attempts += pool.map(lambda code: test(code, REPORTER), reporters_own(issue["body"][:BODY_CHARS]))
     writers = [model] if model else list(dict.fromkeys([os.environ["LLM_MODEL_FAST"], os.environ["LLM_MODEL_STRONG"]]))
     heavy = os.environ.get("LLM_MODEL_HEAVY")
     for number in range(ROUNDS):

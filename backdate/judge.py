@@ -92,7 +92,12 @@ def script_problem(script, facts):
         return f"it is not valid Python: {e}"
     if not tree.body:
         return "it is empty"
+    about = set(re.findall(r"\w+", (facts.get("error_message") or {}).get("value") or ""))
     for node in ast.walk(tree):
+        # A stand-in for the very thing the error is about fails the same way whatever is installed.
+        if isinstance(node, ast.ClassDef) and node.name in about or isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) \
+                and node.attr in ("__name__", "__qualname__", "__module__"):
+            return "it imitates what the error is about"
         text = node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else ""
         if isinstance(node, ast.Raise) or re.search(r"^\s*raise\b", text, re.M):  # also inside a file the script writes
             return "it raises an error itself"

@@ -316,6 +316,26 @@ def test_simple_script_is_used_before_any_model(monkeypatch):
     assert done["reproduced"] and done["script"] == "import openai\n" and len(done["attempts"]) == 1
 
 
+def test_the_reporters_own_script_runs_before_any_model(monkeypatch):
+    monkeypatch.setattr("backdate.llm.chat", lambda *a: pytest.fail("no model should be needed"))
+    own = "import openai\nopenai.OpenAI(api_key='x')\n"
+
+    def fake(python, requirements, cutoff, code, package_cutoffs=None, optional=(), label="", log_chars=0):
+        return ran("modules: openai\n", 0, {"openai": "1"}) if label == script.LOOKING else ran(SAME, 1, {"openai": "1"})
+
+    state = {"facts": FACTS, "issue": {"title": "t", "body": f"It broke:\r\n```python\r\n{own}```\r\n", "created_at": "2024-01-01T00:00:00Z"},
+             "python": "3.11", "requirements": ["openai"], "package": "openai"}
+    done = script.write(state, [], run=fake)
+    assert done["reproduced"] and done["script"] == own and [a["by"] for a in done["attempts"]] == [script.REPORTER]
+
+
+def test_what_counts_as_the_reporters_own_script():
+    found = lambda text: script.reporters_own(f"```\n{text}\n```")
+    assert found(">>> import x\n>>> x.f()\n3") == ["import x\nx.f()\n"]
+    assert found("def test_a():\n    import x\n    x.f()") == ["def test_a():\n    import x\n    x.f()\n\ntest_a()\n"]
+    assert found("from x import y") == found("pip install x") == found("Traceback (most recent call last):\nx") == []
+
+
 def test_a_script_that_breaks_only_in_the_rollback_is_repaired(monkeypatch):
     monkeypatch.setattr("backdate.pypi.releases", lambda name: {"1": "2024-01-01T00:00:00Z"} if name == "openai" else {})
     monkeypatch.setattr("backdate.script.repair", lambda *a: "fixed")
@@ -466,6 +486,13 @@ ERROR test_repro.py - AttributeError: 'CallSpec2' object has no attribute 'funca
 
 def test_a_script_cannot_hide_a_raise_in_a_file_it_writes():
     assert "raises" in judge.script_problem("open('t.py','w').write('''def test():\n    raise TypeError(1)\n''')", FACTS)
+
+
+def test_a_script_cannot_imitate_what_the_error_is_about():
+    facts = {"error_message": {"value": "'tokenizers.Tokenizer' object has no attribute 'encode'"}}
+    for fake in ("class Tokenizer: pass\nTokenizer().encode()", "class T: pass\nT.__name__ = 'tokenizers.Tokenizer'\nT().encode()"):
+        assert "imitates" in judge.script_problem(fake, facts)
+    assert judge.script_problem("import x\nclass Mine(x.Base): pass\nx.go(Mine)\nprint(x.__name__)", facts) is None
 
 
 def test_a_script_that_never_ends_is_corrected():

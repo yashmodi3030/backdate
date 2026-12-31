@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import httpx2
+from packaging.requirements import Requirement
 from vercel.sandbox import sync as sandbox
 from vercel.sandbox.sync import NetworkPolicy, SandboxApiError, SandboxResources, SnapshotSource
 
@@ -81,7 +82,7 @@ def run_once(python, requirements, cutoff, script=None, package_cutoffs=None, op
     """Install packages as they stood at `cutoff`, switch the network off, then run the script.
 
     status: "install_failed" | "timeout" | "ran". Only "ran" can count as evidence.
-    `optional` requirements are dropped, one by one, if the full set cannot be installed together.
+    `optional` requirements lose their version, or are dropped, one by one, if the full set cannot be installed together.
     `label` is only for whoever is watching.
     """
     started = time.time()
@@ -109,8 +110,11 @@ def run_once(python, requirements, cutoff, script=None, package_cutoffs=None, op
             if result.returncode != 0 and optional:
                 kept = [r for r in requirements if r not in optional]
                 for extra in optional:
-                    if install([*kept, extra], "--dry-run").returncode == 0:
-                        kept.append(extra)
+                    # The exact version may not exist yet at this date. Another version is closer to the report than none.
+                    for wanted in dict.fromkeys([extra, Requirement(extra).name]):
+                        if install([*kept, wanted], "--dry-run").returncode == 0:
+                            kept.append(wanted)
+                            break
                 record["requirements"] = kept
                 result = build(kept)
         if result.returncode != 0:
