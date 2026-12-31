@@ -29,13 +29,13 @@ const row = r => {
 };
 const GROUPS = [
   ["recent", "Breakages from the last 15 months", [
-    "Ten reports about dependency releases from October 2025 to December 2026, run once with the current version of Backdate. Most of them name the release themselves, so naming it again is easy. The work is proving it.",
+    "Ten reports about dependency releases from October 2025 to December 2026, run once. One miss came from a file path the reporter had shortened, and we fixed that afterwards. The numbers are from before the fix. Most of them name the release themselves, so naming it again is easy. The work is proving it.",
     "This set has no bugs in the project's own code, so it says nothing about false blame. The sets below do."]],
   ["fresh", "Reports that do not name the release", [
     "The harder and more useful case. In 18 of these reports a dependency's release broke the project, but the reporter does not mention that version. The other 10 are bugs in the project's own code. We used the misses to improve Backdate afterwards: it can now build old packages, and it tries installs where only some packages were upgraded.",
     "A model that only reads the report can still guess, because it remembers famous breaking releases. It cannot show that the guess is right. Backdate answers only after the same script has failed with one release and passed with the one before, and it hands over both runs."]],
   ["test", "The first set, with the earliest version", [
-    "Most of these reports already name the release that broke them, so repeating the right answer is easy and proving it is the work. We learned from the misses here and improved Backdate afterwards, which is why the set above is a new one."]],
+    "Most of these reports already name the release that broke them, so repeating the right answer is easy and proving it is the work. We learned from the misses here and improved Backdate afterwards, which is why the sets above are new ones."]],
 ];
 fetch("/api/results").then(r => r.json()).then(sets => {
   const out = document.getElementById("out");

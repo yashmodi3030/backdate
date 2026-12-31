@@ -61,6 +61,7 @@ textarea { min-height:150px; font:14px/1.5 ui-monospace,Consolas,monospace; resi
 .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
 table { border-collapse:collapse; width:100%; background:var(--sheet); }
 th, td { text-align:left; vertical-align:top; padding:9px 14px 9px 10px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+th { overflow-wrap:normal; }
 td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
 .scroll { overflow-x:auto; margin:16px 0; }
 td.miss { color:var(--fail); font-weight:700; } td.right { color:var(--pass); }
