@@ -21,6 +21,11 @@ Built for Hack the New Year 2027, track 3, "Works on My Machine". First working 
 
 You can also paste a report that is not on GitHub, correct what was read, or run your own script through the same checks.
 
+## Tavily and Nebius
+
+- **Tavily, live today.** It searches the web for the error, release notes and similar reports. That is how Backdate names suspect releases (`backdate/scout.py`).
+- **Nebius, planned.** Our Token Factory account is still waiting for approval, so today every model call goes through OpenRouter. GLM-5.3-Flash and Inkling 2 Small are both listed on Token Factory. Reading reports and writing scripts will move there through the `LLM_*` settings in `.env.example`, and then we will run the evaluation again.
+
 ## Verdicts
 
 - **Caused by upstream release**: the reported error appears with the new release and the script passes with the previous one.
@@ -31,7 +36,7 @@ You can also paste a report that is not on GitHub, correct what was read, or run
 
 ## Safety
 
-- Every run gets its own throwaway Vercel Sandbox with no keys in it. During install it can reach only PyPI and the hosts that serve Python itself. The network is off before the script starts.
+- Every run gets its own throwaway E2B sandbox with no keys in it (without an `E2B_API_KEY`, a Vercel Sandbox). During install it can reach only PyPI and the hosts that serve Python itself. The network is off before the script starts.
 - Issue text and web pages go to models marked as data. The models have no tools.
 - The browser carries signed state between steps, so nobody can submit made-up runs. Your own script goes through the same sandbox and the same rules as ours.
 - An error counts only if its traceback goes through the reported package, or if the script uses no other package. A script that raises the error itself, or imitates the library the error is about, is refused.
@@ -50,7 +55,7 @@ You can also paste a report that is not on GitHub, correct what was read, or run
 ```
 uv venv -p 3.12 && uv pip install -r requirements.txt uvicorn pytest
 cp .env.example .env      # fill in the values
-vercel link && vercel env pull .env.local   # sandbox access
+.venv/bin/python evals/make_e2b_template.py   # once, builds the E2B image. Without an E2B key: vercel link && vercel env pull .env.local
 .venv/bin/uvicorn main:app
 .venv/bin/python -m pytest
 ```
