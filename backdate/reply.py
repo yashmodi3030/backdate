@@ -10,6 +10,10 @@ def today_line(state):
     return f"It still happens with {where}." if now["outcome"] == "matches" else f"It no longer happens with {where}."
 
 
+def mixed_line(mixed):
+    return f"{' and '.join(mixed['newer'])} {'is' if len(mixed['newer']) == 1 else 'are'} current and the other packages are older (as of {mixed['cutoff'][:10]})"
+
+
 def tested(state):
     run = state["attempts"][-1]["run"]
     return f"{state['package']} {run['packages'].get(state['package'], '')} on Python {run['python']}".replace("  ", " ")
@@ -26,7 +30,8 @@ def draft(state):
         parts.append(f"{tried} could not get the same error yet. That does not mean it isn't there.")
         parts.append("Could you share the output of `pip freeze` and the shortest script that shows the problem?")
         return "\n\n".join(parts)
-    parts.append(f"I can reproduce this with {tested(state)}.")
+    mixed = state.get("mixed")
+    parts.append(f"I can reproduce this with {tested(state)}{', when ' + mixed_line(mixed) if mixed else ''}.")
     if name == judge.UPSTREAM:
         s = next(s for s in state["suspects"] if judge.pair(s) == "cause")
         parts.append(f"It is triggered by {s['package']} {s['new']}, released on {s['released'][:10]}. The same script fails with that "

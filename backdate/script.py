@@ -4,7 +4,10 @@ import logging
 import os
 import re
 
-from . import judge, llm, runner
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+
+from . import judge, llm, pypi, runner
 from .read import BODY_CHARS
 
 log = logging.getLogger("backdate")
@@ -123,6 +126,40 @@ def simplest(tried, facts, modules):
     return next((t["script"] for t in tried if judge.outcome({**t, "status": "ran"}, facts, modules, t["script"]) == "matches"), None)
 
 
+OLDER = (180, 540, 1080)  # days before the report
+
+
+def partly_upgraded(state, attempts, packages, run):
+    """Many reports come from a machine where one package was upgraded and the rest stayed old. Among packages as of the report
+    date such a bug is already fixed elsewhere, so the scripts that ran without a problem are tried among older ones."""
+    facts, reported = state["facts"], state["issue"]["created_at"]
+    if not (facts.get("error_type") or facts.get("error_message")):
+        return None
+    healthy = sorted({a["script"] for a in attempts if a["why"] == WHY["passes"]}, key=len)
+    words = {canonicalize_name(w) for w in re.findall(r"[\w-]+", (facts.get("error_message") or {}).get("value") or "")}
+    others = {canonicalize_name(n): v for n, v in packages.items() if n != state["package"]}
+    named = sorted(n for n in others if n in words)
+    asked = [canonicalize_name(Requirement(r).name) for r in state["requirements"][1:]]
+    newer = named or asked
+    if not healthy or not newer:
+        return None
+    requirements = [*state["requirements"], *(f"{n}=={others[n]}" for n in named if n not in asked)]
+    jobs = [(pypi.stamp(reported, days=-days), code) for days in OLDER for code in dict.fromkeys((healthy[0], healthy[-1]))]
+
+    def one(job):
+        cutoff, code = job
+        return run(state["python"], requirements, cutoff, code, package_cutoffs=dict.fromkeys([state["package"], *newer], reported),
+                   label=f"{' and '.join(newer)} as reported, the rest as of {cutoff[:10]}")
+
+    with runner.Pool(6) as pool:
+        for (cutoff, code), result in zip(jobs, list(pool.map(one, jobs))):  # the latest date first
+            if judge.outcome(result, facts, state["modules"], code) == "matches":
+                attempts.append({"script": code, "by": "", "run": result, "why": WHY["matches"]})
+                return {"reproduced": True, "script": code, "attempts": attempts, "requirements": requirements, "modules": state["modules"],
+                        "mixed": {"cutoff": cutoff, "newer": newer}}
+    return None
+
+
 def write(state, usage, model=None, run=runner.run):
     """Up to three rounds. In each, two or three models write a script side by side and see what every earlier one did."""
     issue, facts = state["issue"], state["facts"]
@@ -185,4 +222,4 @@ def write(state, usage, model=None, run=runner.run):
             for i, a in enumerate(attempts, 1))
         with runner.Pool(3) as pool:
             attempts += pool.map(lambda w: ask_and_test(w, history), writers)
-    return result() or {"reproduced": False, "script": None, "attempts": attempts}
+    return result() or partly_upgraded(state, attempts, seen["packages"], run) or {"reproduced": False, "script": None, "attempts": attempts}

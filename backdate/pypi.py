@@ -1,5 +1,6 @@
 """Facts from PyPI: which releases exist and when they were uploaded."""
 import re
+from datetime import datetime, timedelta
 from functools import lru_cache
 
 from packaging.utils import canonicalize_name
@@ -48,3 +49,7 @@ def previous(name, version, before):
     """The newest stable release below `version` that existed at the time `before`, or None."""
     older = [v for v, uploaded in releases(name).items() if Version(v) < Version(version) and uploaded <= before]
     return older[-1] if older else None
+
+
+def stamp(date, **shift):
+    return (datetime.fromisoformat(date) + timedelta(**shift)).strftime("%Y-%m-%dT%H:%M:%SZ")

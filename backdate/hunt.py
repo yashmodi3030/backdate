@@ -68,6 +68,7 @@ def go_deeper(rolled, run_at, steps=DEEPER):
 
 
 def hunt(state, usage, model=None, run=runner.run):
+    run = check.around(state, run)
     base, reported, rolled = state["attempts"][-1]["run"], state["issue"]["created_at"], state["rollback"]
     exact, tried, only = check.exact_requirements(state, base), [], ()
 

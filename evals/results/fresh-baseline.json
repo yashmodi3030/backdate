@@ -1,0 +1,600 @@
+{
+ "summary": {
+  "set": "fresh",
+  "variant": "baseline",
+  "date": "2026-12-31 04:00 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small"
+  ],
+  "issues": 28,
+  "upstream_issues": 18,
+  "named_right_package": 17,
+  "named_right_release": 14,
+  "blamed_a_release": 17,
+  "false_blame": 0,
+  "other_issues": 10,
+  "own_bugs": 10,
+  "own_bugs_cleared": 10,
+  "right": 27,
+  "no_answer": 0,
+  "wrong": 1,
+  "errors": 0,
+  "middle_seconds": 1,
+  "middle_sandboxes": 0,
+  "cost_per_issue": 0.00058
+ },
+ "rows": [
+  {
+   "case": "F1",
+   "issue": "npiv/chatblade#101",
+   "label": "upstream",
+   "truth": [
+    "httpx",
+    "0.27.2",
+    "0.28.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "httpx",
+    "0.28.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00064,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F2",
+   "issue": "hassancs91/SimplerLLM#12",
+   "label": "upstream",
+   "truth": [
+    "httpx",
+    "0.27.2",
+    "0.28.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "httpx",
+    "0.28.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00051,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F3",
+   "issue": "scholarly-python-package/scholarly#577",
+   "label": "upstream",
+   "truth": [
+    "httpx",
+    "0.27.2",
+    "0.28.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "httpx",
+    "0.28.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00042,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F4",
+   "issue": "hustcc/PyG2Plot#32",
+   "label": "upstream",
+   "truth": [
+    "markupsafe",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "markupsafe",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00049,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F5",
+   "issue": "zhuifengshen/xmind2testcase#58",
+   "label": "upstream",
+   "truth": [
+    "markupsafe",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "markupsafe",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00033,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F6",
+   "issue": "bio-phys/MDBenchmark#202",
+   "label": "upstream",
+   "truth": [
+    "markupsafe",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "markupsafe",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00078,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F7",
+   "issue": "sc0tfree/updog#61",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00052,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F8",
+   "issue": "ploomber/ploomber#1104",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00043,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F9",
+   "issue": "voila-dashboards/voila#1138",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00061,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F10",
+   "issue": "raghavagps/toxinpred2#9",
+   "label": "upstream",
+   "truth": [
+    "pandas",
+    "1.5.3",
+    "2.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pandas",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00029,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F11",
+   "issue": "AI4Finance-Foundation/FinRL#733",
+   "label": "upstream",
+   "truth": [
+    "importlib-metadata",
+    "4.13.0",
+    "5.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "importlib-metadata",
+    "5.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00069,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F12",
+   "issue": "sangaline/wayback-machine-scraper#23",
+   "label": "upstream",
+   "truth": [
+    "setuptools",
+    "81.0.0",
+    "82.0.0"
+   ],
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00052,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  },
+  {
+   "case": "F13",
+   "issue": "broadinstitute/cromshell#258",
+   "label": "upstream",
+   "truth": [
+    "protobuf",
+    "3.20.3",
+    "4.21.1"
+   ],
+   "said": "upstream",
+   "cause": [
+    "protobuf",
+    "4.21.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00066,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F14",
+   "issue": "Yetangitu/Spodcast#38",
+   "label": "upstream",
+   "truth": [
+    "protobuf",
+    "3.20.3",
+    "4.21.1"
+   ],
+   "said": "upstream",
+   "cause": [
+    "protobuf",
+    "4.21.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00049,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F15",
+   "issue": "alexdelorenzo/cast_control#17",
+   "label": "upstream",
+   "truth": [
+    "protobuf",
+    "3.20.3",
+    "4.21.1"
+   ],
+   "said": "upstream",
+   "cause": [
+    "protobuf",
+    "4.21.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.0005,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F16",
+   "issue": "bridgecrewio/checkov#4026",
+   "label": "upstream",
+   "truth": [
+    "packaging",
+    "21.3",
+    "22.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "22.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00043,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F17",
+   "issue": "vinifmor/bauh#307",
+   "label": "upstream",
+   "truth": [
+    "packaging",
+    "21.3",
+    "22.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "22.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.0008,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F18",
+   "issue": "UCL-CCS/EasyVVUQ#391",
+   "label": "upstream",
+   "truth": [
+    "sqlalchemy",
+    "1.4.54",
+    "2.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "sqlalchemy",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00026,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "F19",
+   "issue": "dongrixinyu/JioNLP#284",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.0006,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F20",
+   "issue": "agronholm/typeguard#402",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00049,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F21",
+   "issue": "ClickHouse/clickhouse-connect#414",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00044,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F22",
+   "issue": "clearml/clearml#1243",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00019,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F23",
+   "issue": "didix21/mdutils#69",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.0003,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F24",
+   "issue": "andreoliwa/nitpick#644",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00065,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F25",
+   "issue": "pydata/xarray#6427",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 5,
+   "sandboxes": 0,
+   "cost": 0.0011,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F26",
+   "issue": "pymc-devs/pymc#8024",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00144,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F27",
+   "issue": "PrefectHQ/prefect#16303",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00121,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "F28",
+   "issue": "lawtancool/pyControl4#35",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00049,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  }
+ ]
+}

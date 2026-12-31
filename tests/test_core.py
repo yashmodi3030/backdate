@@ -9,7 +9,7 @@ os.environ.setdefault("SIGNING_KEY", "test")
 from fastapi.testclient import TestClient  # noqa: E402
 
 import main  # noqa: E402
-from backdate import check, hunt, judge, limits, llm, read, runner, scout, script  # noqa: E402
+from backdate import check, hunt, judge, limits, llm, pypi, read, runner, scout, script  # noqa: E402
 
 FACTS = {"error_type": {"value": "TypeError"}, "error_message": {"value": "Client.__init__() got an unexpected keyword argument 'proxies'"}}
 TRACE = """Traceback (most recent call last):
@@ -591,3 +591,85 @@ def test_two_breaks_on_top_of_each_other():
     assert "alone is not enough" in text and "pip install" not in text
     for letter, outcome in (("C", "other_error"), ("D", "passes"), ("B", "run_failed")):
         assert judge.pair({"outcomes": {**suspect["outcomes"], letter: outcome}}) == "unclear"
+
+
+def test_issue_copy_is_used_when_github_refuses(monkeypatch):
+    from backdate import limits, read
+    kept, calls = {}, []
+
+    class Cache:
+        def get(self, key):
+            return kept.get(key)
+
+        def set(self, key, value, options):
+            kept[key] = value
+
+    def fetch(url):
+        calls.append(url)
+        if len(calls) > 1:
+            raise read.GitHubBusy("busy")
+        return {"title": "one"}
+
+    monkeypatch.setattr(limits, "get_cache", lambda namespace: Cache())
+    monkeypatch.setattr(limits, "fetch", fetch)
+    url = "https://github.com/a/b/issues/1"
+    assert limits.fetch_issue(url) == limits.fetch_issue(url) == {"title": "one"} and len(calls) == 1
+    kept[url]["at"] -= 700
+    assert limits.fetch_issue(url) == {"title": "one"} and len(calls) == 2
+    with pytest.raises(read.UserError):
+        limits.fetch_issue("https://github.com/a/b/issues/2")
+
+
+def test_partly_upgraded_install(monkeypatch):
+    """Among current packages the bug is fixed elsewhere. It shows with a current jinja2 and an older flask."""
+    from backdate import check, reply
+    error = TRACE.format("ImportError: cannot import name 'Markup' from 'jinja2' (/x/jinja2/__init__.py)")
+
+    def run(python, requirements, cutoff, script="", package_cutoffs=None, optional=(), label="", log_chars=0):
+        free = package_cutoffs or {}
+        pin = next((r[8:] for r in requirements if r.startswith("jinja2==")), None)
+        if pin == "3.1.2" and free.get("jinja2", cutoff) < "2022-04-28":
+            assert optional, "a pin from the future can only be dropped when it is optional"
+            pin = None
+        new = pin == "3.1.2" if pin else free.get("jinja2", cutoff) >= "2022-03-24"
+        old_flask = cutoff < "2022-03-28"
+        return dict(ran(error if new and old_flask else "", int(new and old_flask), {"openai": "1.4", "jinja2": "3.1.2" if new else "3.0.3", "flask": "2.0" if old_flask else "2.1"}), python=python)
+
+    facts = {"error_type": {"value": "ImportError"}, "error_message": {"value": "cannot import name 'Markup' from 'jinja2' (/x/jinja2/__init__.py)"}}
+    state = {"package": "openai", "requirements": ["openai"], "python": "3.10", "modules": ["openai"], "facts": facts, "missing": [],
+             "issue": {"created_at": "2023-03-15T00:00:00Z"}}
+    attempts = [{"script": "import openai", "why": script.WHY["passes"], "run": ran()}]
+    found = script.partly_upgraded(state, attempts, {"openai": "1.4", "jinja2": "3.1.2", "flask": "2.2"}, run)
+    assert found["mixed"] == {"cutoff": "2021-09-21T00:00:00Z", "newer": ["jinja2"]} and found["requirements"] == ["openai", "jinja2==3.1.2"]
+    monkeypatch.setattr(pypi, "releases", lambda name: {"1.4": "2021-05-01T00:00:00Z"} if name == "openai" else {})
+    suspect = {"package": "jinja2", "old": "3.0.3", "new": "3.1.2", "released": "2022-04-28T00:00:00Z", "quote": "", "url": "https://x"}
+    state.update(found, suspects=[suspect])
+    done = check.check(state, [], run=run)
+    s = done["suspects"][0]
+    assert done["verdict"] == judge.UPSTREAM and (s["outcomes"]["A"], s["outcomes"]["B"]) == ("matches", "passes")
+    assert done["rollback"]["outcome"] == "passes"
+    assert done["today"]["outcome"] == "passes"
+    assert s["cross_date"] == "2021-05-24" and (s["outcomes"]["C"], s["outcomes"]["D"]) == ("passes", "matches")
+    text = reply.draft({**state, **done})
+    assert "when jinja2 is current and the other packages are older (as of 2021-09-21)" in text
+    # Nothing to try without a script that ran, or without another package in play.
+    assert script.partly_upgraded(state, [], {"openai": "1", "jinja2": "3"}, run) is None
+    assert script.partly_upgraded(dict(state, requirements=["openai"]), attempts, {"openai": "1", "flask": "2"}, run) is None
+
+
+def test_sandbox_starts_without_a_lost_image(monkeypatch):
+    calls = []
+
+    class Gone(Exception):
+        status_code = 404
+
+    def create(**options):
+        calls.append(options["source"])
+        if options["source"]:
+            raise Gone()
+        return "box"
+
+    monkeypatch.setattr(runner, "SandboxApiError", Gone)
+    monkeypatch.setattr(runner.sandbox, "create_sandbox", create)
+    monkeypatch.setenv("SANDBOX_SNAPSHOT", "snap_x")
+    assert runner.create(None) == "box" and calls[0].snapshot_id == "snap_x" and calls[1] is None

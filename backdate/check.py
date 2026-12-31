@@ -1,9 +1,10 @@
 """Step 4. Runs the same script before and after each suspect release, then judges."""
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from packaging.requirements import Requirement
 
 from . import judge, pypi, runner, script
+from .pypi import stamp
 
 
 def pinned(requirements, package, version):
@@ -13,13 +14,23 @@ def pinned(requirements, package, version):
 REPAIRS = 2
 
 
+def around(state, run):
+    """`run`, for a report that only shows up on a partly upgraded install: a few packages move on, the rest stay at an older date."""
+    mixed, reported = state.get("mixed"), state["issue"]["created_at"]
+    if not mixed:
+        return run
+
+    def run_mixed(python, requirements, cutoff, script=None, package_cutoffs=None, **options):
+        if mixed["cutoff"] < cutoff <= reported:
+            newer = dict.fromkeys([state["package"], *mixed["newer"]], cutoff)
+            package_cutoffs, cutoff = {**newer, **(package_cutoffs or {})}, mixed["cutoff"]
+        return run(python, requirements, cutoff, script, package_cutoffs=package_cutoffs, **options)
+    return run_mixed
+
+
 def exact_requirements(state, base):
     """The version under test stays what it was in the first run, whatever the report's range allowed."""
     return [f"{state['package']}=={base['packages'][state['package']]}", *state["requirements"][1:]]
-
-
-def stamp(date, **shift):
-    return (datetime.fromisoformat(date) + timedelta(**shift)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def roll_back(state, exact, base, run):
@@ -76,6 +87,8 @@ def cross_check(state, suspect, exact, run, rollback):
     # The two packages being compared may be newer than that day. Everything else may not.
     free = {state["package"]: reported, suspect["package"]: reported}
     days = [stamp(suspect["released"], seconds=-1)]
+    if state.get("mixed"):  # the first test already had old packages around it, so this one needs older ones
+        days = [min(days[0], stamp(state["mixed"]["cutoff"], days=-120))]
     if suspect["outcomes"].get("B") == "other_error":
         days.append(stamp(suspect["released"], days=-180))  # old enough to be before the second break, new enough to install
     if (rollback or {}).get("cutoff", reported) < reported:
@@ -119,7 +132,7 @@ def still_fails(state, exact, run):
 
 
 def check(state, usage, model=None, run=runner.run):
-    suspects, rollback, today, repaired = [], None, None, state.get("repaired", False)
+    suspects, rollback, today, repaired, run = [], None, None, state.get("repaired", False), around(state, run)
     if state.get("reproduced"):
         base = state["attempts"][-1]["run"]
         exact = exact_requirements(state, base)

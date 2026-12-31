@@ -164,7 +164,7 @@ def watched(state, step):
 
 @app.post("/api/read")
 def step_read(start: Start, request: Request):
-    issue = read.pasted(start.text, start.date) if start.text else read.fetch(start.url)
+    issue = read.pasted(start.text, start.date) if start.text else limits.fetch_issue(start.url)
     spend(request)
     state = {"issue": issue, "usage": [], "started": time.time(), "sandboxes": 0}
     state.update(read.read(issue, state["usage"], known=start.known))

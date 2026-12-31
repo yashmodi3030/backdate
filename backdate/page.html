@@ -142,6 +142,7 @@ function card(s, signed) {
   const box = $("card"), cause = s.verdict.startsWith("Caused") && s.suspects.find(x => x.outcomes.A === "matches" && (x.outcomes.B === "passes" || stacked(x)));
   box.replaceChildren(el("h2", { className: "verdict" }, s.verdict), el("p", {}, s.why),
     el("p", { className: "note" }, s.issue.url ? link(s.issue.url, `${s.issue.repo} #${s.issue.number}: ${s.issue.title}`) : `Pasted report: ${s.issue.title}`));
+  if (s.mixed) box.append(el("p", {}, `With every package as of the report date the error did not appear. It does when ${s.mixed.newer.join(" and ")} ${s.mixed.newer.length > 1 ? "are" : "is"} current and the others are as of ${day(s.mixed.cutoff)}, as on a machine where only some packages were upgraded.`));
   if (s.reproduced) box.append(timeline(s, cause));
   for (const x of [...s.suspects].sort((a, b) => (b === cause) - (a === cause))) {
     if (!x.runs) continue;

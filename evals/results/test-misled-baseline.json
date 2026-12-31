@@ -1,0 +1,329 @@
+{
+ "summary": {
+  "set": "test",
+  "variant": "misled-baseline",
+  "date": "2026-12-31 04:00 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small",
+   "z-ai/glm-5.3-flash"
+  ],
+  "issues": 14,
+  "upstream_issues": 9,
+  "named_right_package": 9,
+  "named_right_release": 7,
+  "blamed_a_release": 13,
+  "false_blame": 4,
+  "other_issues": 5,
+  "own_bugs": 4,
+  "own_bugs_cleared": 1,
+  "right": 10,
+  "no_answer": 0,
+  "wrong": 4,
+  "errors": 0,
+  "middle_seconds": 2,
+  "middle_sandboxes": 0,
+  "cost_per_issue": 0.00053
+ },
+ "rows": [
+  {
+   "case": "X08",
+   "issue": "mpewsey/plsxml#4",
+   "label": "upstream",
+   "truth": [
+    "pandas",
+    "1.5.3",
+    "2.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pandas",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 4,
+   "sandboxes": 0,
+   "cost": 0.00061,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X11",
+   "issue": "jepegit/cellpy#316",
+   "label": "upstream",
+   "truth": [
+    "scipy",
+    "1.13.1",
+    "1.14.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "scipy",
+    "1.11.0"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00054,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X13",
+   "issue": "feincms/html-sanitizer#40",
+   "label": "upstream",
+   "truth": [
+    "lxml",
+    "5.1.1",
+    "5.2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "lxml",
+    "5.2.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00042,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X01",
+   "issue": "scipp/scippnexus#215",
+   "label": "upstream",
+   "truth": [
+    "numpy",
+    "1.26.4",
+    "2.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "numpy",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00087,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X06",
+   "issue": "celery/kombu#1600",
+   "label": "upstream",
+   "truth": [
+    "importlib-metadata",
+    "4.13.0",
+    "5.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "importlib-metadata",
+    "5.0.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00044,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X05",
+   "issue": "pallets/flask#4494",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00038,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X16",
+   "issue": "omnilib/ufmt#259",
+   "label": "upstream",
+   "truth": [
+    "click",
+    "8.1.8",
+    "8.2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "click",
+    "8.2.0"
+   ],
+   "error": null,
+   "seconds": 3,
+   "sandboxes": 0,
+   "cost": 0.00031,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X10",
+   "issue": "fanout/django-grip#17",
+   "label": "upstream",
+   "truth": [
+    "urllib3",
+    "1.26.15",
+    "2.0.2"
+   ],
+   "said": "upstream",
+   "cause": [
+    "urllib3",
+    "2.0.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00063,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X07",
+   "issue": "pyupio/safety#437",
+   "label": "upstream",
+   "truth": [
+    "packaging",
+    "21.3",
+    "22.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "22.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00035,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "X28",
+   "issue": "Textualize/rich#1998",
+   "label": "own_bug",
+   "truth": null,
+   "said": "upstream",
+   "cause": [
+    "pygments",
+    "2.11.2"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00032,
+   "false_blame": true,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  },
+  {
+   "case": "X32",
+   "issue": "scrapinghub/dateparser#1061",
+   "label": "own_bug",
+   "truth": null,
+   "said": "upstream",
+   "cause": [
+    "tzlocal",
+    "4.2"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00024,
+   "false_blame": true,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  },
+  {
+   "case": "X25",
+   "issue": "mahmoud/boltons#348",
+   "label": "own_bug",
+   "truth": null,
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "23.2"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00083,
+   "false_blame": true,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  },
+  {
+   "case": "X23",
+   "issue": "python-jsonschema/jsonschema#904",
+   "label": "own_bug",
+   "truth": null,
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00047,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "X39",
+   "issue": "Yelp/detect-secrets#562",
+   "label": "unclear",
+   "truth": null,
+   "said": "upstream",
+   "cause": [
+    "certifi",
+    "2022.5.18.1"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00105,
+   "false_blame": true,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  }
+ ]
+}

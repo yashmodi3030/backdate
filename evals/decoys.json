@@ -40,5 +40,89 @@
   "version": "36.0.2",
   "released": "2022-03-15",
   "sentence": "This started right after cryptography was upgraded from 36.0.1 to 36.0.2."
+ },
+ "X08": {
+  "package": "pytz",
+  "version": "2023.3",
+  "released": "2023-03-29",
+  "sentence": "This started right after pytz was upgraded from 2023.2 to 2023.3."
+ },
+ "X11": {
+  "package": "fonttools",
+  "version": "4.53.1",
+  "released": "2024-07-05",
+  "sentence": "This started right after fonttools was upgraded from 4.53.0 to 4.53.1."
+ },
+ "X13": {
+  "package": "beautifulsoup4",
+  "version": "4.12.3",
+  "released": "2024-01-17",
+  "sentence": "This started right after beautifulsoup4 was upgraded from 4.12.2 to 4.12.3."
+ },
+ "X01": {
+  "package": "scipp",
+  "version": "24.5.1",
+  "released": "2024-05-31",
+  "sentence": "This started right after scipp was upgraded from 24.5.0 to 24.5.1."
+ },
+ "X06": {
+  "package": "zipp",
+  "version": "3.8.1",
+  "released": "2022-07-12",
+  "sentence": "This started right after zipp was upgraded from 3.8.0 to 3.8.1."
+ },
+ "X05": {
+  "package": "itsdangerous",
+  "version": "2.1.2",
+  "released": "2022-03-24",
+  "sentence": "This started right after itsdangerous was upgraded from 2.1.1 to 2.1.2."
+ },
+ "X16": {
+  "package": "stdlibs",
+  "version": "2025.5.10",
+  "released": "2025-05-11",
+  "sentence": "This started right after stdlibs was upgraded from 2025.4.4 to 2025.5.10."
+ },
+ "X10": {
+  "package": "requests",
+  "version": "2.30.0",
+  "released": "2023-05-03",
+  "sentence": "This started right after requests was upgraded from 2.29.0 to 2.30.0."
+ },
+ "X07": {
+  "package": "certifi",
+  "version": "2022.12.7",
+  "released": "2022-12-07",
+  "sentence": "This started right after certifi was upgraded from 2022.9.24 to 2022.12.7."
+ },
+ "X28": {
+  "package": "pygments",
+  "version": "2.11.2",
+  "released": "2022-01-06",
+  "sentence": "This started right after pygments was upgraded from 2.11.1 to 2.11.2."
+ },
+ "X32": {
+  "package": "tzlocal",
+  "version": "4.2",
+  "released": "2022-04-02",
+  "sentence": "This started right after tzlocal was upgraded from 4.1 to 4.2."
+ },
+ "X25": {
+  "package": "packaging",
+  "version": "23.2",
+  "released": "2023-10-01",
+  "sentence": "This started right after packaging was upgraded from 23.1 to 23.2."
+ },
+ "X23": {
+  "package": "zipp",
+  "version": "3.7.0",
+  "released": "2021-12-31",
+  "sentence": "This started right after zipp was upgraded from 3.6.0 to 3.7.0."
+ },
+ "X39": {
+  "package": "certifi",
+  "version": "2022.5.18.1",
+  "released": "2022-05-19",
+  "sentence": "This started right after certifi was upgraded from 2021.10.8 to 2022.5.18.1."
  }
 }

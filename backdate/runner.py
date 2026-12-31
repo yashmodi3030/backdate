@@ -1,5 +1,7 @@
 """Runs one script in one throwaway sandbox. Every environment gets its own, so runs cannot affect each other."""
 import contextvars
+import logging
+import os
 import random
 import re
 import time
@@ -8,7 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 import httpx2
 from vercel.sandbox import sync as sandbox
-from vercel.sandbox.sync import NetworkPolicy, SandboxApiError, SandboxResources
+from vercel.sandbox.sync import NetworkPolicy, SandboxApiError, SandboxResources, SnapshotSource
+
+log = logging.getLogger("backdate")
 
 # PyPI for packages, the rest only to download older Python versions.
 INSTALL_HOSTS = [
@@ -18,6 +22,8 @@ INSTALL_HOSTS = [
     "release-assets.githubusercontent.com",
     "releases.astral.sh",
 ]
+# Old C code that today's compiler would refuse.
+BUILD_ENV = {"CFLAGS": "-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"}
 RUN_SECONDS = 60
 LOG_CHARS = 12000
 # Wide, plain tracebacks: some command line tools draw boxes that cut messages in half.
@@ -33,12 +39,17 @@ class Pool(ThreadPoolExecutor):
 
 def create(policy):
     """A new sandbox. The free plan starts only so many a minute, so wait for a turn."""
-    give_up = time.time() + 60
+    give_up, saved = time.time() + 60, os.environ.get("SANDBOX_SNAPSHOT")
+    source = SnapshotSource(snapshot_id=saved) if saved else None
     while True:
         try:
-            return sandbox.create_sandbox(execution_time_limit=240, persistent=False, network_policy=policy,
+            return sandbox.create_sandbox(execution_time_limit=240, persistent=False, network_policy=policy, source=source,
                                           resources=SandboxResources(vcpus=1))
         except SandboxApiError as e:
+            if source and e.status_code in (400, 404, 410):  # the saved image is gone, so go on without a compiler
+                log.error("sandbox image %s cannot be used: %s", saved, e)
+                source = None
+                continue
             if e.status_code != 429 or time.time() > give_up:
                 raise
             time.sleep(2 + random.random() * 3)
@@ -86,19 +97,22 @@ def run_once(python, requirements, cutoff, script=None, package_cutoffs=None, op
             args = install_args(wanted, cutoff, package_cutoffs)
             return cmd("uv", *args[:2], *extra, *args[2:], seconds=90)
 
+        def build(wanted):
+            """Some old packages have no prebuilt files. Building them runs their code, but only in here."""
+            return cmd("uv", *install_args(wanted, cutoff, package_cutoffs), seconds=120, env=BUILD_ENV)
+
         result = cmd("uv", "venv", "--seed", "--exclude-newer", cutoff, "--python", python, "env", seconds=90)
         if result.returncode == 0:
             result = install(requirements, "--only-binary", ":all:")
             if result.returncode != 0:
-                # Some old packages have no prebuilt files. Building them runs their code, but only in here.
-                result = install(requirements)
+                result = build(requirements)
             if result.returncode != 0 and optional:
                 kept = [r for r in requirements if r not in optional]
                 for extra in optional:
                     if install([*kept, extra], "--dry-run").returncode == 0:
                         kept.append(extra)
                 record["requirements"] = kept
-                result = install(kept)
+                result = build(kept)
         if result.returncode != 0:
             record["log"] = text(result)[-LOG_CHARS:]
             record["seconds"] = round(time.time() - started, 1)

@@ -1,11 +1,12 @@
 """Keeps a public demo from being drained: a daily limit per visitor and one for everybody."""
 import hashlib
 import os
+import time
 from datetime import datetime, timezone
 
 from vercel.cache import get_cache
 
-from .read import UserError
+from .read import GitHubBusy, UserError, fetch
 
 # One issue is four or five steps.
 PER_VISITOR = int(os.environ.get("STEPS_PER_VISITOR", 100))
@@ -25,3 +26,19 @@ def spend(visitor):
         if used >= most:
             raise UserError(message)
         cache.set(key, used + 1, {"ttl": 86400})
+
+
+def fetch_issue(url):
+    """GitHub allows few reads an hour, so a copy is used for ten minutes, and for a week when GitHub refuses."""
+    cache, key = get_cache(namespace="issues"), url.strip().lower()
+    kept = cache.get(key)
+    if kept and time.time() - kept["at"] < 600:
+        return kept["issue"]
+    try:
+        issue = fetch(url)
+    except GitHubBusy:
+        if not kept:
+            raise
+        return kept["issue"]
+    cache.set(key, {"at": time.time(), "issue": issue}, {"ttl": 7 * 86400})
+    return issue

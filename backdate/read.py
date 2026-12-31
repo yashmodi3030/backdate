@@ -45,6 +45,10 @@ Every fact has a `value` and a `quote`. The quote must be copied character for c
 - other_packages: other packages that were installed when the bug happened, as PEP 508 requirements. Leave out packages mentioned only as an aside. Leave out versions they only tried as a fix, and leave out standard library modules."""
 
 
+class GitHubBusy(UserError):
+    """GitHub answered that we asked too often."""
+
+
 def fetch(url):
     match = LINK.fullmatch(url.strip())
     if not match:
@@ -57,7 +61,7 @@ def fetch(url):
     if reply.status_code in (404, 410):
         raise UserError("GitHub has no public issue at that link.")
     if reply.status_code in (403, 429):
-        raise UserError("GitHub is limiting our requests right now. Try again in a few minutes.")
+        raise GitHubBusy("GitHub is limiting our requests right now. Try again in a few minutes.")
     reply.raise_for_status()
     issue = reply.json()
     if "pull_request" in issue:
