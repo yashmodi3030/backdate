@@ -38,8 +38,38 @@ class Pool(ThreadPoolExecutor):
         return super().submit(contextvars.copy_context().run, fn, *args, **kwargs)
 
 
+class VercelBox:
+    """The few calls run_once needs, on Vercel Sandbox."""
+
+    def __init__(self, hosts):
+        self.box = create(NetworkPolicy.custom({host: () for host in hosts}))
+
+    def __enter__(self):
+        self.box.__enter__()
+        return self
+
+    def __exit__(self, *error):
+        return self.box.__exit__(*error)
+
+    def run(self, args, seconds, env=None):
+        return self.box.run_command(args[0], list(args[1:]), capture_output=True, kill_after=seconds, env=env)
+
+    def write(self, path, text):
+        self.box.fs.write_text(path, text)
+
+    def network_off(self):
+        self.box.update(network_policy=NetworkPolicy.deny_all())
+
+
+def open_box():
+    if os.environ.get("E2B_API_KEY"):
+        from .e2b_box import Box
+        return Box(INSTALL_HOSTS)
+    return VercelBox(INSTALL_HOSTS)
+
+
 def create(policy):
-    """A new sandbox. The free plan starts only so many a minute, so wait for a turn."""
+    """A new Vercel sandbox. The free plan starts only so many a minute, so wait for a turn."""
     give_up, saved = time.time() + 60, os.environ.get("SANDBOX_SNAPSHOT")
     source = SnapshotSource(snapshot_id=saved) if saved else None
     while True:
@@ -89,10 +119,9 @@ def run_once(python, requirements, cutoff, script=None, package_cutoffs=None, op
     record = {"python": python, "requirements": list(requirements), "cutoff": cutoff,
               "package_cutoffs": package_cutoffs or {}, "status": "install_failed",
               "exit_code": None, "log": "", "packages": {}}
-    policy = NetworkPolicy.custom({host: () for host in INSTALL_HOSTS})
-    with create(policy) as box:
+    with open_box() as box:
         def cmd(*args, seconds=RUN_SECONDS, env=None):
-            return box.run_command(args[0], list(args[1:]), capture_output=True, kill_after=seconds, env=env)
+            return box.run(args, seconds, env)
 
         def install(wanted, *extra):
             args = install_args(wanted, cutoff, package_cutoffs)
@@ -127,8 +156,8 @@ def run_once(python, requirements, cutoff, script=None, package_cutoffs=None, op
         record["packages"] = {n: v for n, v in installed.items() if n not in ("pip", "wheel")}
         record["status"] = "ran"
         if script is not None:
-            box.fs.write_text("repro.py", script)
-            box.update(network_policy=NetworkPolicy.deny_all())
+            box.write("repro.py", script)
+            box.network_off()
             t = time.time()
             result = cmd("env/bin/python", "-I", "repro.py", env=SCRIPT_ENV)
             record["exit_code"] = result.returncode

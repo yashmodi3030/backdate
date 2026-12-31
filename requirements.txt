@@ -5,3 +5,4 @@ packaging==26.4
 python-dotenv
 vercel-cache==0.9.1
 vercel-sandbox==1.5.1
+e2b==2.68.1
