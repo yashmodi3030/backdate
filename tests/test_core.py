@@ -673,3 +673,9 @@ def test_sandbox_starts_without_a_lost_image(monkeypatch):
     monkeypatch.setattr(runner.sandbox, "create_sandbox", create)
     monkeypatch.setenv("SANDBOX_SNAPSHOT", "snap_x")
     assert runner.create(None) == "box" and calls[0].snapshot_id == "snap_x" and calls[1] is None
+
+
+@pytest.mark.parametrize("path", ["(/vercel/env/a/b.py)", "(.../site-packages/a/b.py)", "(~/project/a/b.py)", "(C:\\\\Program Files\\\\a\\\\b.py)", "(<snip>/a/b.py)"])
+def test_shortened_paths_are_the_same_error(path):
+    assert judge.normalise(f"cannot import name 'x' from 'a.b' {path}") == "cannot import name 'x' from 'a.b' (<path>)"
+    assert judge.normalise("open ~/a/b failed") == judge.normalise("open /home/a/b failed") != judge.normalise("open failed")

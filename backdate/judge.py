@@ -32,7 +32,8 @@ def last_error(log):
 
 def normalise(message):
     message = re.sub(r"0x[0-9a-fA-F]+", "<address>", message)
-    message = re.sub(r"(?:[A-Za-z]:\\|/)[^\s'\"()]+", "<path>", message)
+    message = re.sub(r"\([^()]*\.(?:py|pyd|so)\)", "(<path>)", message)  # reporters shorten these: (.../jinja2/__init__.py)
+    message = re.sub(r"(?:[A-Za-z]:\\|(?:~|\.{2,3}|…)?/)[^\s'\"()]+", "<path>", message)
     message = re.sub(r"\b[\w.]+\.(\w+\(\))", r"\1", message)  # Client.__init__() was __init__() before Python 3.10
     message = re.sub(r"[`'\"‘’“”]", "'", message)
     return re.sub(r"\s+", " ", message).strip().lower()
