@@ -101,17 +101,21 @@ def text(result):
 
 
 def run(*args, **options):
-    """`run_once`, a second time in a new sandbox if the connection to the first was lost."""
-    try:
-        return run_once(*args, **options)
-    except (httpx.TransportError, httpx2.TransportError):
-        return run_once(*args, **options)
+    """`run_once`, a second time in a new sandbox if the first was lost. Lost twice, it is a run without a result, never evidence."""
+    for _ in range(2):
+        try:
+            return run_once(*args, **options)
+        except (httpx.TransportError, httpx2.TransportError) as e:
+            log.warning("sandbox lost: %s", e)
+    python, requirements, cutoff = args[:3]
+    return {"python": python, "requirements": list(requirements), "cutoff": cutoff, "package_cutoffs": options.get("package_cutoffs") or {},
+            "status": "lost", "exit_code": None, "log": "The connection to the sandbox was lost twice.", "packages": {}, "seconds": 0}
 
 
 def run_once(python, requirements, cutoff, script=None, package_cutoffs=None, optional=(), label="", log_chars=LOG_CHARS):
     """Install packages as they stood at `cutoff`, switch the network off, then run the script.
 
-    status: "install_failed" | "timeout" | "ran". Only "ran" can count as evidence.
+    status: "install_failed" | "timeout" | "lost" | "ran". Only "ran" can count as evidence.
     `optional` requirements lose their version, or are dropped, one by one, if the full set cannot be installed together.
     `label` is only for whoever is watching.
     """

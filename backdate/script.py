@@ -191,7 +191,7 @@ def write(state, usage, model=None, run=runner.run):
     """Up to three rounds. In each, two or three models write a script side by side and see what every earlier one did."""
     issue, facts = state["issue"], state["facts"]
     seen = look(state, run)
-    if seen["status"] == "install_failed":
+    if seen["status"] in ("install_failed", "lost"):
         return {"reproduced": False, "script": None, "attempts": [
             {"script": "", "run": seen, "why": "the environment could not be installed"}]}
     state["requirements"] = seen["requirements"]

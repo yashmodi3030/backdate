@@ -616,6 +616,28 @@ def test_a_lost_sandbox_is_replaced_once(monkeypatch):
     assert runner.run("3.12", ["a"], "2024") == "ok" and len(calls) == 2
 
 
+def test_a_lost_e2b_sandbox_is_never_a_result(monkeypatch):
+    from types import SimpleNamespace
+    import httpx
+    from e2b import TimeoutException
+    from e2b.exceptions import SandboxNotRunningException
+    from backdate import e2b_box, runner
+
+    def box(error):
+        def fail(*a, **k):
+            raise error
+        made = object.__new__(e2b_box.Box)
+        made.box = SimpleNamespace(commands=SimpleNamespace(run=fail), kill=fail)
+        return made
+
+    assert box(TimeoutException("slow script")).run(["x"], 1).returncode == 124
+    with pytest.raises(httpx.TransportError):
+        box(SandboxNotRunningException("gone")).run(["x"], 1)
+    monkeypatch.setattr(runner, "open_box", lambda: box(SandboxNotRunningException("gone")))
+    lost = runner.run("3.12", ["a"], "2024", "print()")
+    assert lost["status"] == "lost" and judge.outcome(lost, {}, ["a"]) == "run_failed"
+
+
 def test_wrong_output_over_several_lines_and_inside_an_assert():
     facts = {"wrong_output": {"value": "┌──┐\n│ a│\n└──┘"}}
     assert judge.outcome(ran("intro\n┌──┐\n│ a│\n└──┘\n"), facts, []) == "matches"
