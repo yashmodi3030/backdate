@@ -30,7 +30,7 @@ from backdate import check, hunt, judge, llm, read, runner, scout, script  # noq
 
 CASES = json.loads((HERE / "cases.json").read_text())
 DECOYS = json.loads((HERE / "decoys.json").read_text()) if (HERE / "decoys.json").exists() else {}
-SANDBOXES = threading.Semaphore(16)  # E2B allows 20 at once on the free plan, and the live site needs a few
+SANDBOXES = threading.Semaphore(9)  # E2B allows 10 at once on the free plan
 NAMES = {judge.UPSTREAM: "upstream", judge.NOT_UPSTREAM: "not_upstream", judge.NOT_REPRODUCED: "not_reproduced",
          judge.NEED_DETAIL: "need_detail", judge.INCONCLUSIVE: "inconclusive"}
 
@@ -148,7 +148,7 @@ def main(args):
     chosen, variants = args[0], args[1:] or ["full"]
     names = options["--only"].split(",") if "--only" in options else [n for n, c in CASES.items() if c["use"] == chosen]
     for variant in variants:
-        with ThreadPoolExecutor(8) as pool:
+        with ThreadPoolExecutor(5) as pool:
             rows = list(pool.map(lambda n: one(n, variant), [n for n in names if n in DECOYS or not variant.startswith("misled")]))
         summary = summarise(chosen, variant, rows)
         if "--only" not in options:
