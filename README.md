@@ -77,7 +77,7 @@ Every cause comes from the maintainers' own fix or statement, or from the releas
 
 These numbers are from before the reporter's own code was tried first (31 December, 15:40). The full sets were not run again. While testing that change, one issue from the recent set (pgqueuer #1097) came back wrong: the web search returned nothing, the older package sets would not run, and the code still cleared every release. The older code had the same gap. Now a dependency that the error passes through is never cleared unless an older version of it was tested, and that issue is right again.
 
-We also began a set of 21 easy reports (`use: showcase`, crashes while importing) and stopped it after five to save sandbox time: 1 right, 4 no answer. It is not counted above.
+We also began a set of 21 easy reports (`use: showcase`, crashes while importing) and stopped it after five to save sandbox time: 1 right, 4 no answer. The model that only reads named the right package in all 21. This set is not counted above.
 
 Limits: the sets are small. The recent set has no bugs in the project's own code. In the misled set, only reports that Backdate had reproduced were used, and four of its 14 decoys were picked from runs of later code.
 
