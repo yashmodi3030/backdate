@@ -1,3 +1,5 @@
+<img src="docs/logo.png" alt="Backdate" height="96">
+
 # Backdate
 
 Is this bug report real, and is it your bug or did something under you change?

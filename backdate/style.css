@@ -6,8 +6,9 @@ h1 { font-size:clamp(2.2rem,6vw,3.9rem); line-height:1.03; letter-spacing:-.035e
 h2 { font-size:1.3rem; letter-spacing:-.01em; margin:0 0 10px; }
 p { max-width:66ch; margin:0 0 12px; }
 a { color:inherit; text-underline-offset:3px; }
-header { display:flex; gap:24px; align-items:baseline; justify-content:space-between; margin:0 0 44px; }
-.brand { font-weight:800; margin:0; text-decoration:none; }
+header { display:flex; gap:24px; align-items:center; justify-content:space-between; margin:0 0 44px; }
+.brand { display:inline-flex; align-items:center; gap:10px; font-weight:800; font-size:1.5rem; letter-spacing:-.03em; margin:0; text-decoration:none; }
+.logo { height:1.5em; }
 form { display:flex; gap:10px; margin:28px 0 8px; flex-wrap:wrap; }
 label { flex-basis:100%; font-weight:500; }
 input, textarea { flex:1 1 320px; min-width:0; font:inherit; padding:13px 15px; border:2px solid var(--ink); border-radius:4px; background:var(--sheet); color:inherit; }

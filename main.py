@@ -97,6 +97,11 @@ def results_page():
     return FileResponse("backdate/results.html")
 
 
+@app.get("/icon.svg")
+def icon():
+    return FileResponse("backdate/icon.svg")
+
+
 @app.get("/style.css")
 def style():
     return FileResponse("backdate/style.css")
