@@ -790,3 +790,15 @@ def test_shortened_paths_are_the_same_error(path):
 def test_a_script_that_replaces_a_constructor_is_rejected():
     faked = "import werkzeug.local as wl\nold = wl.LocalProxy.__init__\ndef new(self, local): old(self, local)\nwl.LocalProxy.__init__ = new\nimport quart"
     assert judge.script_problem(faked, FACTS) == "it imitates what the error is about"
+
+
+def test_a_script_that_changes_the_library_in_the_error_is_rejected():
+    """One did this: it deleted the method itself, so the "bug" was there with every version and the real cause was cleared."""
+    facts = {"error_message": {"value": "'tokenizers.Tokenizer' object has no attribute 'encode'"}}
+    for fake in ("import tokenizers\nfor n in ('encode', 'x'):\n    delattr(tokenizers.Tokenizer, n)", "import tokenizers\ndel tokenizers.Tokenizer.encode",
+                 "import tokenizers as t\nt.Tokenizer.encode = None", "import sys\nsys.modules['tokenizers'] = None", "import sys\nsys.modules['tokenizers.x'] = object()",
+                 "import tokenizers\nsetattr(tokenizers.Tokenizer, 'encode', None)"):
+        assert "changes" in judge.script_problem(fake, facts), fake
+    for fine in ("import sys\nsys.modules['nis'] = None\nimport a", "import sys\nsys.argv = ['a', '--help']\nimport a", "import a\nm = a.Model()\nm.encode = 3\na.x = 1",
+                 "import a\ndel a.__dict__['k']\nd = {}\nd['tokenizers'] = 1"):
+        assert judge.script_problem(fine, facts) is None, fine

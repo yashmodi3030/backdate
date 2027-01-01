@@ -1,0 +1,283 @@
+{
+ "summary": {
+  "set": "recent",
+  "variant": "no-tavily",
+  "date": "2027-01-01 06:18 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small",
+   "z-ai/glm-5.3-flash",
+   "z-ai/glm-5.4"
+  ],
+  "issues": 10,
+  "upstream_issues": 10,
+  "named_right_package": 4,
+  "named_right_release": 4,
+  "blamed_a_release": 4,
+  "false_blame": 0,
+  "other_issues": 0,
+  "own_bugs": 0,
+  "own_bugs_cleared": 0,
+  "right": 4,
+  "no_answer": 5,
+  "wrong": 1,
+  "errors": 0,
+  "middle_seconds": 60,
+  "middle_sandboxes": 13,
+  "cost_per_issue": 0.01037
+ },
+ "rows": [
+  {
+   "case": "R1",
+   "issue": "surenkov/django-pydantic-field#107",
+   "label": "upstream",
+   "truth": [
+    "pydantic",
+    "2.13.5",
+    "2.14.0"
+   ],
+   "said": "not_reproduced",
+   "cause": null,
+   "error": null,
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
+   "quote": false,
+   "seconds": 86,
+   "sandboxes": 6,
+   "cost": 0.01884,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "R2",
+   "issue": "dbt-labs/dbt-mcp#921",
+   "label": "upstream",
+   "truth": [
+    "pydantic",
+    "2.13.5",
+    "2.14.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pydantic",
+    "2.14.0"
+   ],
+   "error": null,
+   "why": "The same script fails with pydantic 2.14.0 and passes with pydantic 2.13.5. The same happened a second time, among older packages.",
+   "by_date": true,
+   "today": "other_error",
+   "quote": false,
+   "seconds": 76,
+   "sandboxes": 13,
+   "cost": 0.00056,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R3",
+   "issue": "gradio-app/trackio#691",
+   "label": "upstream",
+   "truth": [
+    "huggingface-hub",
+    "1.31.0",
+    "1.32.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "huggingface-hub",
+    "1.32.0"
+   ],
+   "error": null,
+   "why": "The same script fails with huggingface-hub 1.32.0 and passes with huggingface-hub 1.31.0. The same happened a second time, among older packages.",
+   "by_date": true,
+   "today": "passes",
+   "quote": false,
+   "seconds": 46,
+   "sandboxes": 11,
+   "cost": 0.00011,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R4",
+   "issue": "flet-dev/flet#6984",
+   "label": "upstream",
+   "truth": [
+    "fastapi",
+    "0.144.0",
+    "0.145.0"
+   ],
+   "said": "not_reproduced",
+   "cause": null,
+   "error": null,
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
+   "quote": false,
+   "seconds": 249,
+   "sandboxes": 12,
+   "cost": 0.0197,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "R5",
+   "issue": "oceanbase/pyseekdb#312",
+   "label": "upstream",
+   "truth": [
+    "tokenizers",
+    "0.23.3",
+    "1.0.0"
+   ],
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "why": "The error also appears with every dependency as it was on 2026-11-27. Anything released before that date is not ruled out.",
+   "by_date": true,
+   "today": "matches",
+   "quote": false,
+   "seconds": 58,
+   "sandboxes": 14,
+   "cost": 0.02022,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  },
+  {
+   "case": "R6",
+   "issue": "janbjorge/pgqueuer#1097",
+   "label": "upstream",
+   "truth": [
+    "typer",
+    "0.28.0",
+    "0.29.0"
+   ],
+   "said": "inconclusive",
+   "cause": null,
+   "error": null,
+   "why": "The error also appears with dependencies as they were on 2026-11-10. It passes through typer, and we could not test far enough back, so an earlier release is not ruled out.",
+   "by_date": true,
+   "today": "other_error",
+   "quote": false,
+   "seconds": 44,
+   "sandboxes": 13,
+   "cost": 0.00155,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "R7",
+   "issue": "WorldWideTelescope/pywwt#392",
+   "label": "upstream",
+   "truth": [
+    "ipykernel",
+    "6.31.0",
+    "7.0.0"
+   ],
+   "said": "not_reproduced",
+   "cause": null,
+   "error": null,
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
+   "quote": false,
+   "seconds": 178,
+   "sandboxes": 11,
+   "cost": 0.01814,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "R8",
+   "issue": "pylint-dev/pylint-pytest#163",
+   "label": "upstream",
+   "truth": [
+    "pytest",
+    "9.1.1",
+    "9.2.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pytest",
+    "9.2.0"
+   ],
+   "error": null,
+   "why": "The same script fails with pytest 9.2.0 and passes with pytest 9.1.1. The same happened a second time, among older packages.",
+   "by_date": true,
+   "today": "matches",
+   "quote": false,
+   "seconds": 60,
+   "sandboxes": 15,
+   "cost": 0.00175,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "R9",
+   "issue": "pimutils/khal#1473",
+   "label": "upstream",
+   "truth": [
+    "urwid",
+    "4.0.4",
+    "4.0.5"
+   ],
+   "said": "not_reproduced",
+   "cause": null,
+   "error": null,
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
+   "quote": false,
+   "seconds": 59,
+   "sandboxes": 15,
+   "cost": 0.02192,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "R10",
+   "issue": "ratoaq2/knowit#262",
+   "label": "upstream",
+   "truth": [
+    "pymediainfo",
+    "7.0.1",
+    "8.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "pymediainfo",
+    "8.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with pymediainfo 8.0.0 and passes with pymediainfo 7.0.1. The same happened a second time, among older packages.",
+   "by_date": true,
+   "today": "passes",
+   "quote": false,
+   "seconds": 52,
+   "sandboxes": 20,
+   "cost": 0.00092,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  }
+ ]
+}

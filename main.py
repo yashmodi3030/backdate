@@ -104,8 +104,9 @@ def style():
 
 @app.get("/api/results")
 def results():
-    """What `python evals/run.py` saved for the sets that were measured with frozen code."""
-    return [json.loads(p.read_text()) for name in ("recent", "fresh", "test") for p in sorted(Path("evals/results").glob(f"{name}-*.json"))]
+    """What `python evals/run.py` saved. Files with "-e2b-" are the current version, the others are earlier ones."""
+    return [{**json.loads(p.read_text()), "current": "-e2b-" in p.name}
+            for name in ("recent", "fresh", "test", "dev", "showcase") for p in sorted(Path("evals/results").glob(f"{name}-*.json"))]
 
 
 @app.get("/api/saved")

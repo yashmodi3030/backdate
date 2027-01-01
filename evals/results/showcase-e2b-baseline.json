@@ -1,0 +1,509 @@
+{
+ "summary": {
+  "set": "showcase",
+  "variant": "baseline",
+  "date": "2027-01-01 05:48 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small"
+  ],
+  "issues": 21,
+  "upstream_issues": 21,
+  "named_right_package": 20,
+  "named_right_release": 18,
+  "blamed_a_release": 20,
+  "false_blame": 0,
+  "other_issues": 0,
+  "own_bugs": 0,
+  "own_bugs_cleared": 0,
+  "right": 20,
+  "no_answer": 0,
+  "wrong": 1,
+  "errors": 0,
+  "middle_seconds": 1,
+  "middle_sandboxes": 0,
+  "cost_per_issue": 0.0007
+ },
+ "rows": [
+  {
+   "case": "S1",
+   "issue": "tokern/data-lineage#105",
+   "label": "upstream",
+   "truth": [
+    "markupsafe",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "markupsafe",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00052,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S2",
+   "issue": "fastai/fastdoc#39",
+   "label": "upstream",
+   "truth": [
+    "markupsafe",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "markupsafe",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00061,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S3",
+   "issue": "rhasspy/larynx#65",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00046,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S4",
+   "issue": "AirtestProject/Airtest#1033",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00031,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S5",
+   "issue": "sensepost/objection#640",
+   "label": "upstream",
+   "truth": [
+    "itsdangerous",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "itsdangerous",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00056,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S6",
+   "issue": "Te-k/sdanalyzer#4",
+   "label": "upstream",
+   "truth": [
+    "itsdangerous",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "itsdangerous",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 4,
+   "sandboxes": 0,
+   "cost": 0.00139,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S7",
+   "issue": "pallets/quart#209",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "not_upstream",
+   "cause": null,
+   "error": null,
+   "seconds": 4,
+   "sandboxes": 0,
+   "cost": 0.00262,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "wrong"
+  },
+  {
+   "case": "S8",
+   "issue": "dpgaspar/Flask-AppBuilder#1823",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.0008,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S9",
+   "issue": "getmoto/moto#6237",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00045,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S10",
+   "issue": "twisted/treq#352",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00065,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S11",
+   "issue": "glotzerlab/signac-dashboard#201",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.3.8",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "3.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00053,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S12",
+   "issue": "maxcountryman/flask-login#803",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.3.8",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "3.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00047,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S13",
+   "issue": "infinityofspace/jellyfin_alexa_skill#123",
+   "label": "upstream",
+   "truth": [
+    "flask",
+    "2.3.3",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "flask",
+    "2.3.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00108,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "S14",
+   "issue": "mrf345/flask_datepicker#12",
+   "label": "upstream",
+   "truth": [
+    "flask",
+    "2.3.3",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "flask",
+    "2.3.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.00059,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": false,
+   "grade": "right"
+  },
+  {
+   "case": "S15",
+   "issue": "rackspace/runway#1729",
+   "label": "upstream",
+   "truth": [
+    "packaging",
+    "21.3",
+    "22.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "22.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00039,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S16",
+   "issue": "sarugaku/pythonfinder#126",
+   "label": "upstream",
+   "truth": [
+    "packaging",
+    "21.3",
+    "22.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "22.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00026,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S17",
+   "issue": "undark-lab/swyft#151",
+   "label": "upstream",
+   "truth": [
+    "scipy",
+    "1.13.1",
+    "1.14.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "scipy",
+    "1.14.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00075,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S18",
+   "issue": "iomega/ms2query#245",
+   "label": "upstream",
+   "truth": [
+    "scipy",
+    "1.12.0",
+    "1.13.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "scipy",
+    "1.13.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00069,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S19",
+   "issue": "urchade/GLiNER#52",
+   "label": "upstream",
+   "truth": [
+    "scipy",
+    "1.12.0",
+    "1.13.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "scipy",
+    "1.13.0"
+   ],
+   "error": null,
+   "seconds": 2,
+   "sandboxes": 0,
+   "cost": 0.0008,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S20",
+   "issue": "sinoroc/deptree#40",
+   "label": "upstream",
+   "truth": [
+    "setuptools",
+    "81.0.0",
+    "82.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "setuptools",
+    "82.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00029,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S21",
+   "issue": "hoopher/commit-linter#7",
+   "label": "upstream",
+   "truth": [
+    "setuptools",
+    "81.0.0",
+    "82.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "setuptools",
+    "82.0.0"
+   ],
+   "error": null,
+   "seconds": 1,
+   "sandboxes": 0,
+   "cost": 0.00038,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  }
+ ]
+}

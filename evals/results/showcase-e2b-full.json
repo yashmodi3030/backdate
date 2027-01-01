@@ -1,0 +1,577 @@
+{
+ "summary": {
+  "set": "showcase",
+  "variant": "full",
+  "date": "2027-01-01 05:41 IST",
+  "provider": "OpenRouter",
+  "models": [
+   "thinkingmachines/inkling-2-small",
+   "z-ai/glm-5.3-flash",
+   "z-ai/glm-5.4"
+  ],
+  "issues": 21,
+  "upstream_issues": 21,
+  "named_right_package": 14,
+  "named_right_release": 14,
+  "blamed_a_release": 14,
+  "false_blame": 0,
+  "other_issues": 0,
+  "own_bugs": 0,
+  "own_bugs_cleared": 0,
+  "right": 14,
+  "no_answer": 7,
+  "wrong": 0,
+  "errors": 0,
+  "middle_seconds": 93,
+  "middle_sandboxes": 10,
+  "cost_per_issue": 0.00665
+ },
+ "rows": [
+  {
+   "case": "S1",
+   "issue": "tokern/data-lineage#105",
+   "label": "upstream",
+   "truth": [
+    "markupsafe",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "not_reproduced",
+   "cause": null,
+   "error": null,
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
+   "quote": false,
+   "seconds": 42,
+   "sandboxes": 15,
+   "cost": 0.00608,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "S2",
+   "issue": "fastai/fastdoc#39",
+   "label": "upstream",
+   "truth": [
+    "markupsafe",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "not_reproduced",
+   "cause": null,
+   "error": null,
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
+   "quote": false,
+   "seconds": 235,
+   "sandboxes": 8,
+   "cost": 0.01579,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "S3",
+   "issue": "rhasspy/larynx#65",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "why": "The same script fails with jinja2 3.1.0 and passes with jinja2 3.0.3.",
+   "by_date": false,
+   "today": "matches",
+   "quote": true,
+   "seconds": 261,
+   "sandboxes": 14,
+   "cost": 0.00325,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S4",
+   "issue": "AirtestProject/Airtest#1033",
+   "label": "upstream",
+   "truth": [
+    "jinja2",
+    "3.0.3",
+    "3.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "jinja2",
+    "3.1.0"
+   ],
+   "error": null,
+   "why": "The same script fails with jinja2 3.1.0 and passes with jinja2 3.0.3. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 72,
+   "sandboxes": 8,
+   "cost": 0.00252,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S5",
+   "issue": "sensepost/objection#640",
+   "label": "upstream",
+   "truth": [
+    "itsdangerous",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "not_reproduced",
+   "cause": null,
+   "error": null,
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
+   "quote": false,
+   "seconds": 233,
+   "sandboxes": 14,
+   "cost": 0.01602,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "S6",
+   "issue": "Te-k/sdanalyzer#4",
+   "label": "upstream",
+   "truth": [
+    "itsdangerous",
+    "2.0.1",
+    "2.1.0"
+   ],
+   "said": "inconclusive",
+   "cause": null,
+   "error": null,
+   "why": "At least one check could not be completed cleanly, so we do not name a cause.",
+   "by_date": true,
+   "today": "other_error",
+   "quote": false,
+   "seconds": 279,
+   "sandboxes": 16,
+   "cost": 0.0039,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "S7",
+   "issue": "pallets/quart#209",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "inconclusive",
+   "cause": null,
+   "error": null,
+   "why": "At least one check could not be completed cleanly, so we do not name a cause.",
+   "by_date": true,
+   "today": "matches",
+   "quote": false,
+   "seconds": 93,
+   "sandboxes": 16,
+   "cost": 0.01857,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "S8",
+   "issue": "dpgaspar/Flask-AppBuilder#1823",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "why": "With other packages as of 2021-09-29, the same script fails with werkzeug 2.1.0 and passes with werkzeug 2.0.3. Among the packages in the report, going back to 2.0.3 uncovers a second, different error.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 99,
+   "sandboxes": 10,
+   "cost": 0.00408,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S9",
+   "issue": "getmoto/moto#6237",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "why": "The same script fails with werkzeug 2.1.0 and passes with werkzeug 2.0.3. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "matches",
+   "quote": true,
+   "seconds": 106,
+   "sandboxes": 19,
+   "cost": 0.01663,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S10",
+   "issue": "twisted/treq#352",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.0.3",
+    "2.1.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "2.1.0"
+   ],
+   "error": null,
+   "why": "The same script fails with werkzeug 2.1.0 and passes with werkzeug 2.0.3.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 39,
+   "sandboxes": 8,
+   "cost": 0.00213,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S11",
+   "issue": "glotzerlab/signac-dashboard#201",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.3.8",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "3.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with werkzeug 3.0.0 and passes with werkzeug 2.3.7. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 74,
+   "sandboxes": 10,
+   "cost": 0.00241,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S12",
+   "issue": "maxcountryman/flask-login#803",
+   "label": "upstream",
+   "truth": [
+    "werkzeug",
+    "2.3.8",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "werkzeug",
+    "3.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with werkzeug 3.0.0 and passes with werkzeug 2.3.7. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 40,
+   "sandboxes": 8,
+   "cost": 0.00154,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S13",
+   "issue": "infinityofspace/jellyfin_alexa_skill#123",
+   "label": "upstream",
+   "truth": [
+    "flask",
+    "2.3.3",
+    "3.0.0"
+   ],
+   "said": "inconclusive",
+   "cause": null,
+   "error": null,
+   "why": "The error goes away with older dependencies. A release between 2023-03-30 and 2023-10-22 matters, but we could not single one out.",
+   "by_date": true,
+   "today": "matches",
+   "quote": false,
+   "seconds": 167,
+   "sandboxes": 41,
+   "cost": 0.02449,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "S14",
+   "issue": "mrf345/flask_datepicker#12",
+   "label": "upstream",
+   "truth": [
+    "flask",
+    "2.3.3",
+    "3.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "flask",
+    "3.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with flask 3.0.0 and passes with flask 2.3.3. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 39,
+   "sandboxes": 8,
+   "cost": 0.00193,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S15",
+   "issue": "rackspace/runway#1729",
+   "label": "upstream",
+   "truth": [
+    "packaging",
+    "21.3",
+    "22.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "22.0"
+   ],
+   "error": null,
+   "why": "The same script fails with packaging 22.0 and passes with packaging 21.3. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 51,
+   "sandboxes": 8,
+   "cost": 0.00293,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S16",
+   "issue": "sarugaku/pythonfinder#126",
+   "label": "upstream",
+   "truth": [
+    "packaging",
+    "21.3",
+    "22.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "packaging",
+    "22.0"
+   ],
+   "error": null,
+   "why": "The same script fails with packaging 22.0 and passes with packaging 21.3. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 34,
+   "sandboxes": 8,
+   "cost": 0.0012,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S17",
+   "issue": "undark-lab/swyft#151",
+   "label": "upstream",
+   "truth": [
+    "scipy",
+    "1.13.1",
+    "1.14.0"
+   ],
+   "said": "inconclusive",
+   "cause": null,
+   "error": null,
+   "why": "At least one check could not be completed cleanly, so we do not name a cause.",
+   "by_date": true,
+   "today": "other_error",
+   "quote": false,
+   "seconds": 201,
+   "sandboxes": 10,
+   "cost": 0.00479,
+   "false_blame": false,
+   "right_package": false,
+   "right_release": false,
+   "grade": "no answer"
+  },
+  {
+   "case": "S18",
+   "issue": "iomega/ms2query#245",
+   "label": "upstream",
+   "truth": [
+    "scipy",
+    "1.12.0",
+    "1.13.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "scipy",
+    "1.13.0"
+   ],
+   "error": null,
+   "why": "The same script fails with scipy 1.13.0 and passes with scipy 1.12.0.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 201,
+   "sandboxes": 10,
+   "cost": 0.00448,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S19",
+   "issue": "urchade/GLiNER#52",
+   "label": "upstream",
+   "truth": [
+    "scipy",
+    "1.12.0",
+    "1.13.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "scipy",
+    "1.13.0"
+   ],
+   "error": null,
+   "why": "The same script fails with scipy 1.13.0 and passes with scipy 1.12.0. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "passes",
+   "quote": true,
+   "seconds": 179,
+   "sandboxes": 8,
+   "cost": 0.00405,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S20",
+   "issue": "sinoroc/deptree#40",
+   "label": "upstream",
+   "truth": [
+    "setuptools",
+    "81.0.0",
+    "82.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "setuptools",
+    "82.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with setuptools 82.0.0 and passes with setuptools 81.0.0. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "matches",
+   "quote": true,
+   "seconds": 41,
+   "sandboxes": 8,
+   "cost": 0.00119,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  },
+  {
+   "case": "S21",
+   "issue": "hoopher/commit-linter#7",
+   "label": "upstream",
+   "truth": [
+    "setuptools",
+    "81.0.0",
+    "82.0.0"
+   ],
+   "said": "upstream",
+   "cause": [
+    "setuptools",
+    "82.0.0"
+   ],
+   "error": null,
+   "why": "The same script fails with setuptools 82.0.0 and passes with setuptools 81.0.0. The same happened a second time, among older packages.",
+   "by_date": false,
+   "today": "matches",
+   "quote": true,
+   "seconds": 38,
+   "sandboxes": 8,
+   "cost": 0.00161,
+   "false_blame": false,
+   "right_package": true,
+   "right_release": true,
+   "grade": "right"
+  }
+ ]
+}

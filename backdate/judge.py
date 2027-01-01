@@ -84,6 +84,26 @@ def outcome(run, facts, modules, script=""):
     return "passes" if run["exit_code"] == 0 else "other_error"
 
 
+def alters(node, about, tree):
+    """The script removes or replaces a part of an installed library that the error names. Stand-ins for other things are fine."""
+    if isinstance(node, ast.Delete):
+        return any(isinstance(t, ast.Attribute) for t in node.targets)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("delattr", "setattr"):
+        name = node.args[1] if len(node.args) > 1 else None
+        return node.func.id == "delattr" or not isinstance(name, ast.Constant) or name.value in about
+    if isinstance(node, (ast.Attribute, ast.Subscript)) and isinstance(node.ctx, ast.Store):
+        if isinstance(node, ast.Subscript):  # sys.modules["jinja2"] = ...
+            key = node.slice.value if isinstance(node.slice, ast.Constant) else None
+            return ast.unparse(node.value) in ("sys.modules", "modules") and (not isinstance(key, str) or key.split(".")[0] in about)
+        root = node
+        while isinstance(root, ast.Attribute):
+            root = root.value
+        imported = {(a.asname or a.name).split(".")[0] for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names
+                    if (a.name if isinstance(n, ast.Import) else n.module or "").split(".")[0] not in sys.stdlib_module_names}
+        return node.attr in about and isinstance(root, ast.Name) and root.id in imported
+    return False
+
+
 def script_problem(script, facts):
     """Why a script cannot be trusted as a test, or None."""
     try:
@@ -98,6 +118,8 @@ def script_problem(script, facts):
         if isinstance(node, ast.ClassDef) and node.name in about or isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) \
                 and node.attr in ("__init__", "__name__", "__qualname__", "__module__"):
             return "it imitates what the error is about"
+        if alters(node, about, tree):
+            return "it changes the library the error is about"
         text = node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else ""
         if isinstance(node, ast.Raise) or re.search(r"^\s*raise\b", text, re.M):  # also inside a file the script writes
             return "it raises an error itself"

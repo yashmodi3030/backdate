@@ -12,7 +12,7 @@
 <main>
 <header><a class="brand" href="/">Backdate</a><nav><a href="/">Check an issue</a></nav></header>
 <h1>How often it is right</h1>
-<p>We ran Backdate on real GitHub issues whose cause we took from the maintainers' own fix or statement. Each set was fixed before its first run and the code was frozen for it. Every miss is listed. "No answer" means it said so instead of guessing.</p>
+<p>We ran Backdate on real GitHub issues whose cause we took from the maintainers' own fix or statement. Every miss is listed. "No answer" means it said so instead of guessing.</p>
 <div id="out"></div>
 </main>
 <script>
@@ -28,35 +28,44 @@ const row = r => {
     el("td", {}, SAID[r.said] || r.said, r.cause ? `: ${r.cause.join(" ")}` : ""), el("td", { className: r.grade === "right" ? "right" : r.grade === "wrong" ? "miss" : "" }, r.grade[0].toUpperCase() + r.grade.slice(1)));
 };
 const GROUPS = [
-  ["recent", "Breakages from the last 15 months", [
-    "Ten reports about dependency releases from October 2025 to December 2026, run once. One miss came from a file path the reporter had shortened, and we fixed that afterwards. The numbers are from before the fix. Most of them name the release themselves, so naming it again is easy. The work is proving it.",
-    "This set has no bugs in the project's own code, so it says nothing about false blame. The sets below do."]],
-  ["fresh", "Reports that do not name the release", [
-    "The harder and more useful case. In 18 of these reports a dependency's release broke the project, but the reporter does not mention that version. The other 10 are bugs in the project's own code. We used the misses to improve Backdate afterwards: it can now build old packages, and it tries installs where only some packages were upgraded.",
-    "A model that only reads the report can still guess, because it remembers famous breaking releases. It cannot show that the guess is right. Backdate answers only after the same script has failed with one release and passed with the one before, and it hands over both runs."]],
-  ["test", "The first set, with the earliest version", [
-    "Most of these reports already name the release that broke them, so repeating the right answer is easy and proving it is the work. We learned from the misses here and improved Backdate afterwards, which is why the sets above are new ones."]],
+  ["recent", "Breakages from the last 15 months", "Ten reports about dependency releases from October 2025 to December 2026. Most of them name the release themselves, so naming it again is easy. The work is proving it."],
+  ["fresh", "Reports that do not name the release", "The harder case. In 18 of these reports a dependency's release broke the project, but the reporter does not mention that version. The other 10 are bugs in the project's own code."],
+  ["test", "The first set", "Broken releases, bugs in the project's own code, wrong use, and unclear reports, mixed."],
+  ["dev", "The set we developed on", "We looked at these issues while building, so this is the easiest set for us."],
+  ["showcase", "Crashes while importing", "Twenty-one reports of well-known breaking releases, added last."],
 ];
-fetch("/api/results").then(r => r.json()).then(sets => {
-  const out = document.getElementById("out");
-  if (!sets.length) { out.append(el("p", {}, "No results have been saved yet.")); return; }
-  const own = sets.filter(x => x.summary.variant === "full").map(x => x.summary), sum = key => own.reduce((n, s) => n + s[key], 0);
-  out.append(el("h2", {}, `When it gave an answer, it was right ${sum("right")} of ${sum("right") + sum("wrong")} times`),
-    el("p", {}, `We tried ${sum("issues")} issues. In the other ${sum("no_answer")} it could not prove a cause and said so. Most often it could not recreate the crash.`),
-    el("p", {}, "These are the published runs of earlier versions. While testing a later version, one issue came back wrong. We fixed the cause, and the full sets have not been run again since."));
-  sets.sort((a, b) => ORDER.indexOf(a.summary.variant) - ORDER.indexOf(b.summary.variant));
-  const of = (n, all) => `${n} of ${all}`;
-  const summary = group => table([["", 0], ["Right", 1], ["No answer", 1], ["Wrong", 1], ["Named the right package", 1], ["Exact release too", 1], ["Cleared upstream, rightly", 1], ["Middle time", 1], ["Model cost per issue", 1]],
-    group.map(({ summary: s }) => el("tr", {}, el("th", { scope: "row" }, NAMES[s.variant]), ...[s.right, s.no_answer, s.wrong, of(s.named_right_package, s.upstream_issues), of(s.named_right_release, s.upstream_issues), of(s.own_bugs_cleared, s.own_bugs), `${s.middle_seconds} s`, `$${s.cost_per_issue.toFixed(4)}`].map(t => el("td", { className: "num" }, t)))));
+const of = (n, all) => `${n} of ${all}`;
+const summary = group => table([["", 0], ["Right", 1], ["No answer", 1], ["Wrong", 1], ["Named the right package", 1], ["Exact release too", 1], ["Cleared upstream, rightly", 1], ["Middle time", 1], ["Model cost per issue", 1]],
+  group.map(({ summary: s }) => el("tr", {}, el("th", { scope: "row" }, NAMES[s.variant]), ...[s.right, s.no_answer, s.wrong, of(s.named_right_package, s.upstream_issues), of(s.named_right_release, s.upstream_issues), of(s.own_bugs_cleared, s.own_bugs), `${s.middle_seconds} s`, `$${s.cost_per_issue.toFixed(4)}`].map(t => el("td", { className: "num" }, t)))));
+function show(out, sets, level) {
   for (const [name, title, about] of GROUPS) {
     const group = sets.filter(x => x.summary.set === name), misled = group.filter(x => x.summary.variant.startsWith("misled")), plain = group.filter(x => !misled.includes(x));
     if (!plain.length) continue;
     const s = plain[0].summary;
-    out.append(el("h2", {}, title), ...about.map(t => el("p", {}, t)), summary(plain),
-      el("p", { className: "note" }, `${s.issues} issues, run ${s.date}, models ${s.models.join(", ")} on ${s.provider}. "Cleared upstream" means it showed that the bug is in the project's own code.`));
-    if (misled.length) out.append(el("h3", {}, "When the report blames the wrong package"), el("p", {}, "The same issues, where Backdate could reproduce the bug, with one invented sentence at the end: \"This started right after\" and the name of an innocent dependency. We added that sentence ourselves, it is not from the reporters."), summary(misled));
+    out.append(el(level, {}, title), el("p", {}, about), summary(plain),
+      el("p", { className: "note" }, `${s.issues} issues, run ${s.date}, models ${s.models.join(", ")} on ${s.provider}. "Cleared upstream" means it showed that no dependency release caused the bug.`));
+    if (misled.length) out.append(el("p", {}, "The same issues, where Backdate could reproduce the bug, with one invented sentence at the end: \"This started right after\" and the name of an innocent dependency. We added that sentence ourselves, it is not from the reporters."), summary(misled));
     for (const { summary, rows } of group) out.append(el("details", {}, el("summary", {}, `Every issue: ${NAMES[summary.variant]}`), table([["Issue", 0], ["Known cause", 0], ["Answer", 0], ["", 0]], rows.map(row))));
   }
+}
+fetch("/api/results").then(r => r.json()).then(sets => {
+  const out = document.getElementById("out");
+  if (!sets.length) { out.append(el("p", {}, "No results have been saved yet.")); return; }
+  sets.sort((a, b) => ORDER.indexOf(a.summary.variant) - ORDER.indexOf(b.summary.variant));
+  const now = sets.filter(x => x.current), before = sets.filter(x => !x.current);
+  // One Backdate run per set: with web search if there is one, else without.
+  const own = GROUPS.map(([name]) => now.find(x => x.summary.set === name && ["full", "no-tavily"].includes(x.summary.variant))).filter(Boolean);
+  // Only real verdicts on reports with a known cause count here. The tables are more generous, and say so.
+  const known = own.flatMap(x => x.rows).filter(r => r.label !== "unclear"), gave = known.filter(r => ["upstream", "not_upstream"].includes(r.said));
+  out.append(el("h2", {}, `When it gave an answer, it was right ${gave.filter(r => r.grade === "right").length} of ${gave.length} times`),
+    el("p", {}, `We ran the current version on ${known.length} issues with a known cause on 1 January 2027. In the other ${known.length - gave.length} it could not prove a cause and said so. Most often it could not recreate the crash.`),
+    el("p", {}, "In the tables, a report with an unclear cause, or a user's own mistake, counts as right as long as no release is blamed. The number above leaves out the unclear ones, and counts only real verdicts."),
+    el("p", {}, "We had seen most of these issues before and used earlier misses to improve Backdate, so this is not a test on unseen reports. The first runs on frozen code are further down, unchanged."),
+    el("p", {}, "A model that only reads the report can often guess the cause, because it remembers famous breaking releases. It cannot show that the guess is right. Backdate answers only after the same script has failed with one release and passed with the one before, and it hands over both runs."));
+  show(out, now, "h2");
+  const old = el("details", {}, el("summary", {}, "Runs of earlier versions, 30 and 31 December 2026"));
+  show(old, before, "h3");
+  out.append(old);
 }).catch(() => document.getElementById("out").append(el("p", { className: "problem" }, "The results could not be loaded. Reload the page.")));
 </script>
 </body>
