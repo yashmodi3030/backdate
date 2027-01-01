@@ -785,3 +785,8 @@ def test_sandbox_starts_without_a_lost_image(monkeypatch):
 def test_shortened_paths_are_the_same_error(path):
     assert judge.normalise(f"cannot import name 'x' from 'a.b' {path}") == "cannot import name 'x' from 'a.b' (<path>)"
     assert judge.normalise("open ~/a/b failed") == judge.normalise("open /home/a/b failed") != judge.normalise("open failed")
+
+
+def test_a_script_that_replaces_a_constructor_is_rejected():
+    faked = "import werkzeug.local as wl\nold = wl.LocalProxy.__init__\ndef new(self, local): old(self, local)\nwl.LocalProxy.__init__ = new\nimport quart"
+    assert judge.script_problem(faked, FACTS) == "it imitates what the error is about"
