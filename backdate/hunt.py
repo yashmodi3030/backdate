@@ -85,15 +85,16 @@ def hunt(state, usage, model=None, run=runner.run):
 
     if rolled["outcome"] == "matches":
         low, high = go_deeper(rolled, run_at)
-        still_there = lambda: any(t["outcome"] == "matches" for t in tried)
-        if not low and not still_there():
-            # Nothing that old works together. Go back with only the packages the error passes through.
+        if not low and min(tried, key=lambda t: t["date"])["outcome"] != "matches":
+            # The oldest sets do not work together. Go back with only the packages the error passes through.
             only = named_in(base["log"], base["packages"], state["package"])
             if only:
                 low, high = go_deeper(rolled, lambda cutoff: run_at(cutoff, only), RECENT)
-        if not low and only and not still_there():  # the error passes through a dependency that was never tested any older
+                if not low and "run" in high:
+                    low, high = go_deeper(high, lambda cutoff: run_at(cutoff, only))
+        if not low and only:  # the error passes through a dependency, and no older release of it was cleared
             return {"verdict": judge.INCONCLUSIVE, "why": f"The error also appears with dependencies as they were on {rolled['date']}. It passes through "
-                    f"{' and '.join(only)}, and nothing older could be tested, so an earlier release is not ruled out.",
+                    f"{' and '.join(only)}, and we could not test far enough back, so an earlier release is not ruled out.",
                     "hunt": {"tried": sorted(tried, key=lambda t: t["date"]), "from": None, "to": None, "found": []}}
         if not low:
             oldest = high if "run" in high else rolled

@@ -479,6 +479,33 @@ def test_a_dependency_in_the_error_that_was_never_tested_older_is_not_cleared(mo
     assert found["verdict"] == judge.INCONCLUSIVE and "httpx" in found["why"]
 
 
+def test_dependencies_are_not_cleared_when_only_recent_sets_could_be_tested(monkeypatch):
+    """markupsafe broke it in 2022. Complete sets older than 2023 cannot be installed, and the error is in every newer one."""
+    days = {"httpx": {"0.27.0": "2021-05-01T00:00:00Z", "0.28.0": "2022-02-01T00:00:00Z", "0.28.1": "2023-01-01T00:00:00Z"}}
+    monkeypatch.setattr("backdate.pypi.releases", lambda name: days.get(name, {}))
+    monkeypatch.setattr("backdate.scout.explain", lambda *a: {})
+    old_works = True
+
+    def fake(python, requirements, cutoff, script, package_cutoffs=None, optional=(), label="", log_chars=0):
+        alone = (package_cutoffs or {}).get("httpx")
+        pin = next((r.split("==")[1] for r in requirements if r.startswith("httpx==")), None)
+        if not pin and (alone or cutoff) < "2023-01-01" and not (alone and old_works):
+            return ran("", None, {}, "install_failed")
+        version = pin or [v for v, d in days["httpx"].items() if d <= (alone or cutoff)][-1]
+        bad = version.startswith("0.28")
+        return ran(SAME if bad else "", int(bad), {"openai": "1.0", "httpx": version})
+
+    log = SAME.replace("Traceback (most recent call last):", 'Traceback (most recent call last):\n  File "/x/site-packages/httpx/_client.py", line 1, in f')
+    run = ran(log, 1, {"openai": "1.0", "httpx": "0.28.1"})
+    state = {"missing": [], "reproduced": True, "package": "openai", "python": "3.11", "script": "s", "modules": ["openai"], "facts": FACTS,
+             "requirements": ["openai"], "issue": {"created_at": "2024-06-01T00:00:00Z", "repo": "o/r"}, "suspects": [], "attempts": [{"run": run}],
+             "rollback": {"outcome": "matches", "date": "2024-05-02", "cutoff": "2024-05-02T00:00:00Z", "run": run}}
+    found = hunt.hunt(state, [], run=fake)
+    assert found["verdict"] == judge.UPSTREAM and found["suspects"][0]["new"] == "0.28.0"
+    old_works = False
+    assert hunt.hunt(state, [], run=fake)["verdict"] == judge.INCONCLUSIVE
+
+
 def test_a_renamed_package_and_an_old_python(monkeypatch):
     versions = {"pypdf": ["3.1.0"], "pypdf2": ["3.0.1"]}
     monkeypatch.setattr("backdate.pypi.releases", lambda n: dict.fromkeys(versions.get(n.lower(), []), "2023-01-01"))
