@@ -60,7 +60,8 @@ fetch("/api/results").then(r => r.json()).then(sets => {
   out.append(el("h2", {}, `When it gave an answer, it was right ${gave.filter(r => r.grade === "right").length} of ${gave.length} times`),
     el("p", {}, `We ran the current version on ${known.length} issues with a known cause on 1 January 2027. In the other ${known.length - gave.length} it could not prove a cause and said so. Most often it could not recreate the crash.`),
     el("p", {}, "In the tables, a report with an unclear cause, or a user's own mistake, counts as right as long as no release is blamed. The number above leaves out the unclear ones, and counts only real verdicts."),
-    el("p", {}, "We had seen most of these issues before and used earlier misses to improve Backdate, so this is not a test on unseen reports. The first runs on frozen code are further down, unchanged."),
+    el("p", {}, "We had seen most of these issues before and used earlier misses to improve Backdate, so this is not a test on unseen reports. In the first round that morning one answer was wrong (pyseekdb #312): the model's script had deleted a method from the library itself, and so the real cause was cleared. Scripts like that are now refused. We ran the issues this rule can affect again and kept the other runs. Two issues without an answer still have to be run again."),
+    el("p", {}, "The first runs on frozen code are at the end of this page, unchanged."),
     el("p", {}, "A model that only reads the report can often guess the cause, because it remembers famous breaking releases. It cannot show that the guess is right. Backdate answers only after the same script has failed with one release and passed with the one before, and it hands over both runs."));
   show(out, now, "h2");
   const old = el("details", {}, el("summary", {}, "Runs of earlier versions, 30 and 31 December 2026"));

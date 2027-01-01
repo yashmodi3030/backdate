@@ -2,7 +2,7 @@
  "summary": {
   "set": "recent",
   "variant": "no-tavily",
-  "date": "2027-01-01 06:18 IST",
+  "date": "2027-01-01 06:23 IST",
   "provider": "OpenRouter",
   "models": [
    "thinkingmachines/inkling-2-small",
@@ -19,12 +19,15 @@
   "own_bugs": 0,
   "own_bugs_cleared": 0,
   "right": 4,
-  "no_answer": 5,
-  "wrong": 1,
+  "no_answer": 6,
+  "wrong": 0,
   "errors": 0,
-  "middle_seconds": 60,
+  "middle_seconds": 76,
   "middle_sandboxes": 13,
-  "cost_per_issue": 0.01037
+  "cost_per_issue": 0.0125,
+  "run_again": [
+   "R5"
+  ]
  },
  "rows": [
   {
@@ -138,20 +141,20 @@
     "0.23.3",
     "1.0.0"
    ],
-   "said": "not_upstream",
+   "said": "not_reproduced",
    "cause": null,
    "error": null,
-   "why": "The error also appears with every dependency as it was on 2026-11-27. Anything released before that date is not ruled out.",
-   "by_date": true,
-   "today": "matches",
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
    "quote": false,
-   "seconds": 58,
-   "sandboxes": 14,
-   "cost": 0.02022,
+   "seconds": 110,
+   "sandboxes": 13,
+   "cost": 0.04149,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
-   "grade": "wrong"
+   "grade": "no answer"
   },
   {
    "case": "R6",

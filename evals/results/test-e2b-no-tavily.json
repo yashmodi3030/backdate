@@ -2,7 +2,7 @@
  "summary": {
   "set": "test",
   "variant": "no-tavily",
-  "date": "2027-01-01 06:14 IST",
+  "date": "2027-01-01 06:23 IST",
   "provider": "OpenRouter",
   "models": [
    "thinkingmachines/inkling-2-small",
@@ -24,7 +24,11 @@
   "errors": 0,
   "middle_seconds": 52,
   "middle_sandboxes": 10,
-  "cost_per_issue": 0.00615
+  "cost_per_issue": 0.00609,
+  "run_again": [
+   "X13",
+   "X39"
+  ]
  },
  "rows": [
   {
@@ -166,9 +170,9 @@
    "by_date": false,
    "today": null,
    "quote": false,
-   "seconds": 42,
+   "seconds": 36,
    "sandboxes": 13,
-   "cost": 0.00703,
+   "cost": 0.00473,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
@@ -602,16 +606,16 @@
    "issue": "Yelp/detect-secrets#562",
    "label": "unclear",
    "truth": null,
-   "said": "inconclusive",
+   "said": "not_reproduced",
    "cause": null,
    "error": null,
-   "why": "The error also appears with dependencies as they were on 2022-02-17. It passes through requests, and we could not test far enough back, so an earlier release is not ruled out.",
-   "by_date": true,
-   "today": "matches",
+   "why": "No script gave the reported error in the environment we built. That does not make the report wrong.",
+   "by_date": false,
+   "today": null,
    "quote": false,
-   "seconds": 58,
-   "sandboxes": 20,
-   "cost": 0.01526,
+   "seconds": 39,
+   "sandboxes": 11,
+   "cost": 0.01601,
    "false_blame": false,
    "right_package": false,
    "right_release": false,
